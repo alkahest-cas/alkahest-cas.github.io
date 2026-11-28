@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partial differential equations · alkahest docs</title>
+<meta name="description" content="The PDE layer has one rule throughout: a symbolic answer is returned only after it has been substituted back. A candidate that does not verify is discarded…">
+<meta property="og:title" content="Partial differential equations · alkahest docs">
+<meta property="og:description" content="The PDE layer has one rule throughout: a symbolic answer is returned only after it has been substituted back. A candidate that does not verify is discarded…">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6f6f6">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/docs/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/docs/assets/style.css?v=3.15.0">
+
+<script defer src="/docs/assets/app.js?v=3.15.0"></script>
+</head>
+<body data-base="/docs/" data-section="guide">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="/"><img src="/docs/assets/logo.svg" alt="" width="26" height="26"><span>alkahest</span></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+    <nav class="topnav" id="topnav" aria-label="Primary">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/playground/">Playground</a>
+      <a href="/agent/">Agent</a>
+      <a class="gh" href="https://github.com/alkahest-cas/alkahest" aria-label="alkahest on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<div class="subbar">
+  <button class="subbar-btn" type="button" data-drawer-open aria-controls="sidebar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v12" stroke="currentColor" stroke-width="1.5"/></svg><span>Guide</span></button>
+  <button class="subbar-btn" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span></button>
+</div>
+<div class="layout" id="top">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+  <div class="sidebar-top">
+    <button class="search-btn" type="button" data-search-open><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="kbd-hint">⌘K</kbd></button>
+    <div class="side-tabs" role="tablist">
+      <a href="/docs/" role="tab" data-tab="guide" class="selected" aria-selected="true">Guide</a>
+      <a href="/docs/api/" role="tab" data-tab="api" class="" aria-selected="false">API reference</a>
+    </div>
+  </div>
+  <div class="sidebar-scroll">
+    <nav class="side-nav" data-panel="guide"><div class="nav-group"><div class="nav-title">Get started</div><ul class="nav-list"><li><a href="/docs/guide/intro/">Introduction</a></li><li><a href="/docs/guide/quickstart/">Quickstart</a></li><li><a href="/docs/guide/getting-started/">Getting started</a></li><li><a href="/docs/api/">Python API reference</a></li></ul></div><div class="nav-group"><div class="nav-title">Core concepts</div><ul class="nav-list"><li><a href="/docs/guide/kernel/">Kernel design</a></li><li><a href="/docs/guide/representations/">Expression representations</a></li><li><a href="/docs/guide/parsing/">Parsing from strings</a></li></ul></div><div class="nav-group"><div class="nav-title">Simplification</div><ul class="nav-list"><li><a href="/docs/guide/simplification/">Simplification</a><ul class="nav-list nested"><li><a href="/docs/guide/rules/">Rule engine</a></li><li><a href="/docs/guide/egraph/">E-graph saturation</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Mathematics</div><ul class="nav-list"><li><a href="/docs/guide/calculus/">Calculus</a><ul class="nav-list nested"><li><a href="/docs/guide/asymptotics/">Asymptotics of sums</a></li></ul></li><li><a href="/docs/guide/transformations/">Transformations</a></li><li><a href="/docs/guide/probability/">Probability and information theory</a></li><li><a href="/docs/guide/vector-quaternion/">Vector calculus and quaternions</a></li><li><a href="/docs/guide/units/">Units and dimensional analysis</a></li><li><a href="/docs/guide/tensor/">Tensor calculus</a></li><li><a href="/docs/guide/controls/">Controls: LTI systems, Lyapunov and Riccati</a></li><li><a href="/docs/guide/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/guide/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/guide/specfun/">Bessel, Airy, zeta and polylogarithm functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Numerics and codegen</div><ul class="nav-list"><li><a href="/docs/guide/codegen/">Code generation</a><ul class="nav-list nested"><li><a href="/docs/guide/gpu/">GPU support (CUDA)</a></li></ul></li><li><a href="/docs/guide/ball-arithmetic/">Ball arithmetic</a><ul class="nav-list nested"><li><a href="/docs/guide/validated-bounds/">Rigorous global bounds</a></li></ul></li><li><a href="/docs/guide/ode-dae/">ODE and DAE modeling</a></li><li><a href="/docs/guide/pde/" class="active" aria-current="page">Partial differential equations</a><ul class="nav-list nested"><li><a href="/docs/guide/green-functions/">Green's functions</a></li><li><a href="/docs/guide/pde-nonlinear/">Nonlinear PDEs: symmetries and conservation laws</a></li><li><a href="/docs/guide/numeric-pde/">Numerical PDE analysis: stencils, spectral matrices, von Neumann</a></li><li><a href="/docs/guide/method-of-lines/">Method of lines: symbolic PDE to compiled ODE/DAE</a></li><li><a href="/docs/guide/fex/">Finite Expression Method (FEX)</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Solving and optimisation</div><ul class="nav-list"><li><a href="/docs/guide/solving/">Polynomial system solving</a></li><li><a href="/docs/guide/positivity/">Positivity certificates (SOS)</a></li><li><a href="/docs/guide/linear-programming/">Exact linear and integer programming</a></li></ul></div><div class="nav-group"><div class="nav-title">Ecosystem</div><ul class="nav-list"><li><a href="/docs/guide/interop/">Interoperability</a></li><li><a href="/docs/guide/rl/">Reinforcement learning</a></li></ul></div><div class="nav-group"><div class="nav-title">Trust and verification</div><ul class="nav-list"><li><a href="/docs/guide/derivations/">Derivation logs</a></li><li><a href="/docs/guide/claim-graphs/">Claim graphs</a></li><li><a href="/docs/guide/lean-certs/">Lean certificates</a><ul class="nav-list nested"><li><a href="/docs/guide/certificate-coverage/">Certificate coverage</a></li><li><a href="/docs/guide/lean-kernel/">The reflective certificate kernel</a></li></ul></li><li><a href="/docs/guide/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Agent loops</div><ul class="nav-list"><li><a href="/docs/guide/search-plumbing/">Autoresearch / agent loops</a><ul class="nav-list nested"><li><a href="/docs/guide/budgets/">Budgets, cancellation, and determinism</a></li><li><a href="/docs/guide/batch/">Batch and streaming evaluation</a></li><li><a href="/docs/guide/telescoping/">Creative telescoping (Zeilberger)</a></li><li><a href="/docs/guide/guessing/">Guessing recurrences</a></li><li><a href="/docs/guide/supercongruences/">Supercongruences: sequences modulo p^k</a></li><li><a href="/docs/guide/novelty/">Novelty filtering against OEIS</a></li><li><a href="/docs/guide/ansatz/">Ansatz families and conjecture generation</a></li><li><a href="/docs/guide/crosscheck/">Cross-CAS differential testing</a></li><li><a href="/docs/guide/smt/">SMT/SAT bridge</a></li><li><a href="/docs/guide/pari/">PARI/GP interop (optional)</a></li><li><a href="/docs/guide/logic/">Propositional logic, minimisation and BDDs</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Project</div><ul class="nav-list"><li><a href="/docs/guide/stability/">Stability policy</a></li></ul></div></nav>
+    <nav class="side-nav" data-panel="api" hidden><div class="nav-group"><div class="nav-title">Overview</div><ul class="nav-list"><li><a href="/docs/api/">Python API</a></li></ul></div><div class="nav-group"><div class="nav-title">Core</div><ul class="nav-list"><li><a href="/docs/api/core/">Core</a></li><li><a href="/docs/api/simplify/">Simplification</a></li><li><a href="/docs/api/diff/">Calculus</a></li><li><a href="/docs/api/poly/">Polynomial</a></li><li><a href="/docs/api/numerics/">Numerics and evaluation</a></li><li><a href="/docs/api/transform/">Transformation</a></li><li><a href="/docs/api/pari/">PARI/GP interop</a></li><li><a href="/docs/api/units/">Units</a></li><li><a href="/docs/api/tensor/">Tensor calculus</a></li><li><a href="/docs/api/controls/">Controls</a></li><li><a href="/docs/api/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/api/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/api/specfun/">Special functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Advanced</div><ul class="nav-list"><li><a href="/docs/api/matrix/">Matrix</a></li><li><a href="/docs/api/ode/">ODE and DAE</a></li><li><a href="/docs/api/solve/">Solver</a></li><li><a href="/docs/api/linprog/">Linear and integer programming</a></li><li><a href="/docs/api/logic/">Propositional logic</a></li><li><a href="/docs/api/codegen/">Code generation</a></li><li><a href="/docs/api/workload/">Search / workload</a></li><li><a href="/docs/api/autoresearch/">Autoresearch modules</a></li><li><a href="/docs/api/certificates/">Certificates</a></li><li><a href="/docs/api/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Submodules</div><ul class="nav-list"><li><a href="/docs/api/mod-ansatz/">alkahest.ansatz</a></li><li><a href="/docs/api/mod-controls/">alkahest.controls</a></li><li><a href="/docs/api/mod-crosscheck/">alkahest.crosscheck</a></li><li><a href="/docs/api/mod-lattice/">alkahest.lattice</a></li><li><a href="/docs/api/mod-number-theory/">alkahest.number_theory</a></li><li><a href="/docs/api/mod-pari/">alkahest.pari</a></li><li><a href="/docs/api/mod-research/">alkahest.research</a></li><li><a href="/docs/api/mod-smt/">alkahest.smt</a></li><li><a href="/docs/api/mod-units/">alkahest.units</a></li></ul></div><div class="nav-group"><div class="nav-title">More</div><ul class="nav-list"><li><a href="/docs/api/plotting/">Plotting, printing and parsing</a></li><li><a href="/docs/api/more/">Everything else</a></li></ul></div><div class="nav-group"><div class="nav-title">Elsewhere</div><ul class="nav-list"><li><a href="/docs/guide/errors/">Error codes</a></li><li><a href="https://docs.rs/alkahest-cas" rel="noopener">Rust API on docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a></li></ul></div></nav>
+  </div>
+  <div class="sidebar-foot">
+    <a class="side-foot-link" href="https://pypi.org/project/alkahest/" rel="noopener">PyPI<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+    <a class="side-foot-link" href="https://docs.rs/alkahest-cas" rel="noopener">docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+  </div>
+</aside>
+<div class="scrim" data-drawer-close></div>
+<main class="main" id="content">
+  <article class="doc">
+    <h1>Partial differential equations</h1>
+    <blockquote><p><strong>Experimental.</strong> Everything on this page lives in <code>alkahest.experimental</code>
+(Rust: <code>alkahest_cas::pde</code>) and may change between minor releases.</p>
+</blockquote>
+<p>The PDE layer has one rule throughout: <strong>a symbolic answer is returned only
+after it has been substituted back.</strong> A candidate that does not verify is
+discarded and named in the refusal, and refusals carry <code>E-PDE-*</code> codes (see
+<a href="/docs/guide/errors/">Error handling</a>). This page covers the foundation and the exact
+solvers. The rest of the stack has its own pages:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>topic</th>
+<th>page</th>
+</tr>
+</thead><tbody><tr>
+<td>fundamental solutions, Green&#39;s functions by images, eigenfunction series and variation of parameters</td>
+<td><a href="/docs/guide/green-functions/">Green&#39;s functions</a></td>
+</tr>
+<tr>
+<td>Lie point symmetries, conservation laws, traveling-wave and similarity reductions, Cole–Hopf, Miura, hodograph, Hopf–Lax</td>
+<td><a href="/docs/guide/pde-nonlinear/">Nonlinear PDEs</a></td>
+</tr>
+<tr>
+<td>exact finite-difference weights, spectral matrices, von Neumann stability, modified equations</td>
+<td><a href="/docs/guide/numeric-pde/">Numerical PDE analysis</a></td>
+</tr>
+<tr>
+<td>a symbolic PDE problem compiled to an ODE/DAE system, with Krylov solves and WENO-5 fluxes</td>
+<td><a href="/docs/guide/method-of-lines/">Method of lines</a></td>
+</tr>
+<tr>
+<td>closed-form solutions of high-dimensional PDEs found by expression search, then proved for every dimension</td>
+<td><a href="/docs/guide/fex/">Finite Expression Method</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="unknowns-problems-and-classification"><a class="hanchor" href="#unknowns-problems-and-classification" aria-hidden="true" tabindex="-1">#</a>Unknowns, problems and classification</h2>
+<p>An unknown is an applied undefined function, <code>Function(&quot;u&quot;)(x, t)</code>, and
+<code>D(f, x, t)</code> / <code>D(f, x, 3)</code> take mixed and higher partials. <code>PDE(eq, u)</code> builds
+a problem; <code>.on(domain)</code>, <code>.bc(lhs, rhs)</code> and <code>.ic(lhs, rhs)</code> attach a domain
+(<code>Interval</code>, <code>HalfLine</code>, <code>Line</code>, <code>Box</code>, <code>Disk</code>, <code>Ball</code> and products such as
+<code>Interval(x, 0, L) * HalfLine(t, 0)</code>) and conditions.</p>
+<p><code>classify_pde</code> reports the order, the linearity class, homogeneity, constant
+coefficients and the type from the principal symbol. Named equations are
+recognised however they are scaled or written (heat, wave, Laplace, Poisson,
+Helmholtz, transport, Burgers, KdV, Fisher–KPP, sine-Gordon, Klein–Gordon,
+telegraph). For variable coefficients the type comes with exact regions:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> ak</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> akx</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> D, </span><span style="--shiki-light:#005CC5">PDE</span><span style="--shiki-light:#24292E">, Function</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">p </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.ExprPool()</span></span>
+<span class="line"><span style="--shiki-light:#24292E">x, y, t </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">), p.symbol(</span><span style="--shiki-light:#032F62">"y"</span><span style="--shiki-light:#24292E">), p.symbol(</span><span style="--shiki-light:#032F62">"t"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">U </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> Function(</span><span style="--shiki-light:#032F62">"u"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">akx.classify_pde(D(U(x, t), t) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> D(U(x, t), x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), U(x, t))</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># PdeInfo(order=2, linearity='linear', type='parabolic', named=['heat'])</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">tricomi </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.classify_pde(y </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> D(U(x, y), x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> D(U(x, y), y, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), U(x, y))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">[r[</span><span style="--shiki-light:#032F62">"type"</span><span style="--shiki-light:#24292E">] </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> r </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> tricomi.regions]   </span><span style="--shiki-light:#6A737D"># ['hyperbolic', 'parabolic', 'elliptic']</span></span></code></pre></div><p>A list of equations classifies a system (<code>PdeSystemInfo</code>).</p>
+<p><code>verify_pde_solution(pde, u, bcs, ics)</code> substitutes a candidate into every
+equation and condition and reports each residual. <code>exactly_verified</code> means
+every residual was proved zero symbolically; numeric evidence can refute a
+candidate but never certify one. Arbitrary functions <code>F1(x − ct)</code> stay
+symbolic. This is the check every solver below runs before it returns.</p>
+<h2 id="pdsolve"><a class="hanchor" href="#pdsolve" aria-hidden="true" tabindex="-1">#</a><code>pdsolve</code></h2>
+<p><code>pdsolve(problem_or_eq, u, hint=None, ics=..., solvefun=&quot;F&quot;, all=False)</code> is a
+dispatcher over method tiers. <code>pdsolve_hints()</code> lists them:</p>
+<ul>
+<li><strong>First order</strong> (any number of variables): linear and semilinear equations
+by characteristics; quasilinear equations by Lagrange&#39;s method, with an
+implicit general solution when <code>u</code> does not isolate; Clairaut (complete and
+singular integrals), <code>f(p, q) = 0</code>, <code>f(u, p, q) = 0</code>, separable /
+Hamilton–Jacobi equations, and Lagrange–Charpit.</li>
+<li><strong>Second order, linear, two variables</strong>: an ODE in one variable, a factored
+symbol (d&#39;Alembert&#39;s solution falls out of the factoring step), an
+exponential shift, the Laplace cascade, or the canonical form.</li>
+<li><strong>Nonlinear</strong>: Cole–Hopf, traveling waves and similarity solutions (see
+<a href="/docs/guide/pde-nonlinear/">Nonlinear PDEs</a>).</li>
+</ul>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">u </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> U(x, y)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">sol </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.pdsolve(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> D(u, x) </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#005CC5"> 3</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> D(u, y), u)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">sol.kind, sol.method                   </span><span style="--shiki-light:#6A737D"># ('general', 'first_order_linear')</span></span>
+<span class="line"><span style="--shiki-light:#24292E">sol.value                              </span><span style="--shiki-light:#6A737D"># F1(y - 3x/2)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">sol.verification[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">]             </span><span style="--shiki-light:#6A737D"># 'exactly_verified'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">c </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"c"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">wave </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.pdsolve(D(U(x, t), t, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> c</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> D(U(x, t), x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), U(x, t))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">wave.method, wave.value                </span><span style="--shiki-light:#6A737D"># ('second_order', F1(x - c t) + F2(t + x/c))</span></span></code></pre></div><p>Cauchy data is passed with <code>.ic(...)</code> or <code>ics=</code>. The data curve must be
+non-characteristic, and conditions the answer needs come back in
+<code>side_conditions</code>. For Burgers&#39; equation with <code>u(x, 0) = sin x</code> the solution
+is implicit and holds until the breaking time:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">v </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> U(x, t)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">s </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.pdsolve(PDE(D(v, t) </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> v </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> D(v, x), v).ic(U(x, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">), ak.sin(x)))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">s.kind                                 </span><span style="--shiki-light:#6A737D"># 'implicit': u = sin(x - t u)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">s.side_conditions[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">][</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">]                </span><span style="--shiki-light:#6A737D"># '(1 + t cos(x - t u)) ≠ 0'</span></span></code></pre></div><p>When a characteristic quadrature has no closed form, the answer keeps an
+unevaluated <code>Integral(f, t, lo, hi)</code> (<code>alkahest.experimental.Integral</code>), and is
+still verified exactly through the fundamental theorem of calculus.</p>
+<p><code>canonical_form(eq, u)</code> returns the characteristic coordinates and the
+hyperbolic <code>w_ξη</code>, parabolic <code>w_ηη</code> or elliptic <code>w_αα + w_ββ</code> form, one per
+region for a mixed-type equation, and <code>solve_second_order</code> and
+<code>laplace_cascade</code> expose the second-order tier directly.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">cf </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.canonical_form(D(u, x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5"> 4</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> D(u, y, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), u)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">cf.type, cf.equation                   </span><span style="--shiki-light:#6A737D"># ('hyperbolic', Derivative(w(xi, eta), xi, eta))</span></span></code></pre></div><h2 id="sturmliouville-problems"><a class="hanchor" href="#sturmliouville-problems" aria-hidden="true" tabindex="-1">#</a>Sturm–Liouville problems</h2>
+<p><code>sturm_liouville(x, (a, b), bc, p=, q=, w=)</code> solves <code>(pX&#39;)&#39; + qX + λwX = 0</code>
+with Dirichlet, Neumann, Robin (<code>(&quot;robin&quot;, α, β)</code> for <code>αX + βX&#39; = 0</code>) or
+periodic conditions. Eigenvalues come as a family in an integer index, in
+closed form or as a <code>RootOfFamily</code> of a transcendental equation, with
+certified enclosures when the data is numeric:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">L </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"L"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">es </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.sturm_liouville(x, (</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, L), (</span><span style="--shiki-light:#032F62">"dirichlet"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"dirichlet"</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">es.families[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">].eigenvalue              </span><span style="--shiki-light:#6A737D"># (n π / L)^2</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">h </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"h"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">robin </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.sturm_liouville(x, (</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">), (</span><span style="--shiki-light:#032F62">"dirichlet"</span><span style="--shiki-light:#24292E">, (</span><span style="--shiki-light:#032F62">"robin"</span><span style="--shiki-light:#24292E">, h, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">))).families[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">robin.defining_equation                </span><span style="--shiki-light:#6A737D"># h sin(ν) + ν cos(ν)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">[</span><span style="--shiki-light:#005CC5">round</span><span style="--shiki-light:#24292E">(lo, </span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> _, lo, _ </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> robin.enclosures_with(</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, {h: </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">})]   </span><span style="--shiki-light:#6A737D"># [4.1159, 24.1393, 63.6591]</span></span></code></pre></div><p>The singular classics are built in: Bessel on a disk, Legendre, Chebyshev,
+Hermite and Laguerre. Every eigen-family is checked exactly against the ODE and
+both conditions.</p>
+<h2 id="separation-of-variables"><a class="hanchor" href="#separation-of-variables" aria-hidden="true" tabindex="-1">#</a>Separation of variables</h2>
+<p><code>separate(eq, u)</code> tests whether a product (or, with <code>kind=&quot;additive&quot;</code>, a sum)
+ansatz separates the equation. <code>separation_solve(pde)</code> solves linear heat,
+wave, Laplace, Poisson, Helmholtz, Schrödinger, telegraph and Klein–Gordon
+problems on intervals and boxes and on polar, cylindrical and spherical
+regions (<code>PolarDisk</code>, <code>Annulus</code>, <code>Sector</code>, <code>Cylinder</code>, <code>SphericalBall</code>). The
+answer is a <code>Sum</code> over the modes, with each direction solved as a
+Sturm–Liouville problem:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">k </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"k"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">w </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> U(x, t)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">heat </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    PDE(D(w, t) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> k </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> D(w, x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), w)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .on(akx.Interval(x, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, L) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> akx.HalfLine(t, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .bc(ak.subs(w, {x: p.integer(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)}), </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .bc(ak.subs(w, {x: L}), </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .ic(ak.subs(w, {t: p.integer(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)}), x </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (L </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">series </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.separation_solve(heat)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">series.kind, series.convergence, series.verified   </span><span style="--shiki-light:#6A737D"># ('series', 'uniform', True)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">first </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> series.truncate(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)             </span><span style="--shiki-light:#6A737D"># the n = 1 term; even modes vanish</span></span></code></pre></div><p>Inhomogeneous boundary data is lifted, and sources are handled by Duhamel&#39;s
+principle. <code>truncate(N)</code>, <code>numeric(N, params)</code> and <code>compile(N, inputs, params)</code> evaluate partial sums. Every mode is verified symbolically. The
+projection of the data is checked numerically, which can refute an answer but
+never certifies one.</p>
+<h2 id="transform-methods"><a class="hanchor" href="#transform-methods" aria-hidden="true" tabindex="-1">#</a>Transform methods</h2>
+<p><code>transform_solve(pde)</code> uses the Fourier transform in <code>x</code> on the line, the
+Laplace transform in <code>t</code> on the half-line, and the image method through the
+Fourier sine and cosine transforms. It returns a closed form where one exists
+and otherwise a kernel representation <code>∫ G(x − s, t) f(s) ds</code> with the kernel
+<code>G</code> verified:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">gauss </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    PDE(D(w, t) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> D(w, x, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), w)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .on(akx.Line(x) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> akx.HalfLine(t, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    .ic(ak.subs(w, {t: p.integer(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)}), ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">g </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.transform_solve(gauss)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">g.kind, g.verification[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">]       </span><span style="--shiki-light:#6A737D"># ('closed_form', 'exactly_verified')</span></span></code></pre></div><p><code>laplace_transform</code> and <code>fourier_transform</code> also act on unknowns and their
+derivatives (<code>L{u_t} = s·U(x, s) − u(x, 0)</code>), and
+<code>fourier_sine_transform</code> / <code>fourier_cosine_transform</code> and their inverses are
+available on their own.</p>
+<h2 id="corpora"><a class="hanchor" href="#corpora" aria-hidden="true" tabindex="-1">#</a>Corpora</h2>
+<p>Each solver has a corpus in <code>tests/pde_corpus/</code> with Mathematica 14.3
+references; the CHANGELOG for 3.15.0 has the head-to-head tables. On 400
+problems of the first-order chapter of Abbasi&#39;s PDE benchmark, <code>pdsolve</code>
+answers 262 with no unverified answer, against 188 for Mathematica 14.3.</p>
+
+  </article>
+  <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/ode-dae/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">ODE and DAE modeling</span></a><a class="pager-next" href="/docs/guide/green-functions/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Green's functions</span></a></nav>
+  <footer class="doc-foot">
+    <a class="foot-gh" href="https://github.com/alkahest-cas/alkahest/edit/main/docs/mdbook/src/pde.md" rel="noopener" aria-label="View source on GitHub" title="View source on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <span class="foot-meta">alkahest 3.15.0</span>
+  </footer>
+</main>
+<aside class="toc" aria-label="On this page">
+  <div class="toc-inner">
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#unknowns-problems-and-classification">Unknowns, problems and classification</a></li><li class="d2"><a href="#pdsolve">pdsolve</a></li><li class="d2"><a href="#sturmliouville-problems">Sturm–Liouville problems</a></li><li class="d2"><a href="#separation-of-variables">Separation of variables</a></li><li class="d2"><a href="#transform-methods">Transform methods</a></li><li class="d2"><a href="#corpora">Corpora</a></li></ul>
+  </div>
+</aside>
+</div>
+<a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></a>
+<div class="search" id="search" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="search-input" type="search" placeholder="Search guides and API" autocomplete="off" spellcheck="false" aria-label="Search"><button type="button" class="search-close" data-search-close aria-label="Close search"><kbd class="hide-sm">Esc</kbd><span class="show-sm">Cancel</span></button></div>
+    <ul class="search-results" id="search-results" role="listbox"></ul>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span></div>
+  </div>
+</div>
+</body>
+</html>
