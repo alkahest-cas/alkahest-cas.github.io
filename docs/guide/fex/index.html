@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finite Expression Method (alkahest.fex) · alkahest docs</title>
-<meta name="description" content="The Finite Expression Method (FEX; Liang &amp; Yang, arXiv 2206.10121) looks for a closed-form solution of a PDE inside a fixed binary tree of operator slots. A…">
+<meta name="description" content="The Finite Expression Method (FEX) looks for a closed-form solution of a PDE inside a fixed binary tree of operator slots. A candidate is an opcode vector e…">
 <meta property="og:title" content="Finite Expression Method (alkahest.fex) · alkahest docs">
-<meta property="og:description" content="The Finite Expression Method (FEX; Liang &amp; Yang, arXiv 2206.10121) looks for a closed-form solution of a PDE inside a fixed binary tree of operator slots. A…">
+<meta property="og:description" content="The Finite Expression Method (FEX) looks for a closed-form solution of a PDE inside a fixed binary tree of operator slots. A candidate is an opcode vector e…">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f6f6f6">
 <meta name="color-scheme" content="light">
@@ -61,15 +61,61 @@
     <blockquote><p><strong>Experimental.</strong> <code>alkahest.fex</code> may change between minor releases.</p>
 </blockquote>
 <blockquote><p><strong>Requires NumPy.</strong> <code>alkahest.fex</code> imports NumPy when it is imported, and
-NumPy is not installed with <code>alkahest</code>. Run <code>pip install numpy</code> first;
-otherwise <code>import alkahest.fex</code> fails with <code>ModuleNotFoundError: No module named &#39;numpy&#39;</code>. <code>fex.TorchEvaluator</code> additionally needs PyTorch.</p>
+plain <code>pip install alkahest</code> does not install it. Install the <code>fex</code> extra:
+<code>pip install &quot;alkahest[fex]&quot;</code>. Without NumPy, <code>import alkahest.fex</code> raises
+<code>ImportError: alkahest.fex requires NumPy: pip install &#39;alkahest[fex]&#39;</code>.
+<code>fex.TorchEvaluator</code> additionally needs PyTorch.</p>
 </blockquote>
-<p>The Finite Expression Method (FEX; Liang &amp; Yang, arXiv 2206.10121) looks for a
-closed-form solution of a PDE inside a fixed binary tree of operator slots.
+<p>The Finite Expression Method (FEX) looks for a closed-form solution of a PDE
+inside a fixed binary tree of operator slots.
 A candidate is an opcode vector <code>e</code> (one operator per slot) plus parameters
 <code>θ</code>. Leaves are <code>Σᵢ αᵢ φ(xᵢ) + β</code> over all <code>d</code> coordinates. Search and fitting
 run at a concrete dimension, and <code>finalize</code> turns a fitted candidate into an
 exact closed form, lifts it to a symbolic dimension <code>d</code>, and proves it.</p>
+<h2 id="origin-and-credit"><a class="hanchor" href="#origin-and-credit" aria-hidden="true" tabindex="-1">#</a>Origin and credit</h2>
+<p>The Finite Expression Method was created by <strong>Senwei Liang and Haizhao Yang</strong>:</p>
+<ul>
+<li>S. Liang and H. Yang, <em>Finite Expression Method for Solving High-Dimensional
+Partial Differential Equations</em>.
+<a href="https://arxiv.org/abs/2206.10121" rel="noopener">arXiv:2206.10121</a> (first version June
+2022); published in the <em>Journal of Machine Learning Research</em> 26(138):1–31,
+2025 (<a href="https://www.jmlr.org/papers/v26/23-1290.html" rel="noopener">JMLR page</a>). This is
+the method itself: the operator tree, the risk-seeking policy-gradient
+search, the coarse-then-fine parameter fit and the paper&#39;s benchmark
+problems, which <code>alkahest.fex</code> reproduces.</li>
+<li>The authors&#39; reference implementation is
+<a href="https://github.com/LeungSamWai/Finite-expression-method" rel="noopener">github.com/LeungSamWai/Finite-expression-method</a>.</li>
+</ul>
+<p>Two later papers from the same line of work are also implemented here:</p>
+<ul>
+<li>Z. Song, M. K. Cameron and H. Yang, <em>A Finite Expression Method for Solving
+High-Dimensional Committor Problems</em>,
+<a href="https://arxiv.org/abs/2306.12268" rel="noopener">arXiv:2306.12268</a> (2023): the committor
+formulation with the variational (Ritz) loss, <code>Problem.dirichlet</code>, and the
+variable-dependence test in <code>analyze</code>.</li>
+<li>G. Hardwick, S. Liang and H. Yang, <em>Solving High-Dimensional Partial Integral
+Differential Equations: The Finite Expression Method</em>,
+<a href="https://arxiv.org/abs/2410.00835" rel="noopener">arXiv:2410.00835</a> (2024): FEX-PG and its
+Taylor-moment treatment of the jump integral, <code>Problem.pide</code>.</li>
+</ul>
+<p>Alkahest provides an independent implementation of FEX and a symbolic backend
+for it: the compiled exact evaluator, symbolic pruning, and <code>finalize</code>&#39;s exact
+closed forms and proofs for symbolic <code>d</code>. The method and its benchmark problems
+are the authors&#39; work; nothing here implies that they endorse Alkahest. If you use <code>alkahest.fex</code> in published work,
+please cite the original paper:</p>
+<div class="code" data-lang="text"><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki"><code>@article{liang2025fex,
+  author  = {Senwei Liang and Haizhao Yang},
+  title   = {Finite Expression Method for Solving High-Dimensional Partial
+             Differential Equations},
+  journal = {Journal of Machine Learning Research},
+  year    = {2025},
+  volume  = {26},
+  number  = {138},
+  pages   = {1--31},
+  url     = {http://jmlr.org/papers/v26/23-1290.html},
+  note    = {arXiv:2206.10121}
+}</code></pre></div><p>and the committor or PIDE paper when you use <code>Problem.dirichlet</code> or
+<code>Problem.pide</code>.</p>
 <h2 id="the-pieces"><a class="hanchor" href="#the-pieces" aria-hidden="true" tabindex="-1">#</a>The pieces</h2>
 <div class="table-wrap"><table><thead><tr>
 <th>name</th>
@@ -181,7 +227,7 @@ every <code>d</code>.</p>
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#origin-and-credit">Origin and credit</a></li><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li></ul>
   </div>
 </aside>
 </div>
