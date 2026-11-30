@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/docs/assets/style.css?v=3.15.0">
+<link rel="stylesheet" href="/docs/assets/style.css?v=3.15.1">
 
-<script defer src="/docs/assets/app.js?v=3.15.0"></script>
+<script defer src="/docs/assets/app.js?v=3.15.1"></script>
 </head>
 <body data-base="/docs/" data-section="guide">
 <a class="skip" href="#content">Skip to content</a>
@@ -77,13 +77,20 @@ the default for indefinite integrals, for <code>dsolve</code> solutions
 <code>fex.finalize</code>.</li>
 <li><strong>Tactic proofs (<code>&quot;tactic&quot;</code>).</strong> A Mathlib proof script built node by node
 (<code>HasDerivAt</code> lemmas, <code>linear_combination</code>, <code>simp</code>, interval FTC, …). Integrals
-whose answer the kernel does not encode (special functions such as <code>erf</code> and
-<code>Si</code>, <code>RootSum</code>, roots other than <code>√</code>) fall back to it, and derivatives,
+whose answer the kernel does not encode (<code>RootSum</code>, elliptic functions,
+constants of unproved sign) fall back to it, and derivatives,
 definite integrals, limits, sums, resultants and rewrite logs use it
 throughout.</li>
 </ul>
-<p>On the published 3.15.0 wheel, 218 of the 230 indefinite-integral certificates
-emitted over three corpora (272 integrands) take the kernel path. The table
+<p>All 240 indefinite-integral certificates emitted over three corpora (272
+integrands) take the kernel path; with the published 3.15.0 wheel it was 218 of
+230, the rest being <code>erf</code>, <code>Si</code> and cube-root answers. The kernel defines the
+special functions it knows (<code>erf</code>, <code>erfc</code>, <code>erfi</code>, <code>Si</code>, <code>Ci</code>, <code>Shi</code>, <code>Chi</code>,
+<code>Ei</code>, <code>li</code>, <code>Li₂</code>, Fresnel <code>S</code>/<code>C</code>) by their integrals in
+<code>Alkahest.Kernel.Special</code>, so a certificate mentioning them is a statement
+about those definitions; see
+<a href="/docs/guide/lean-kernel/#special-functions-and-roots">Special functions and roots</a>.
+The table
 and the method are in
 <a href="/docs/guide/lean-kernel/#how-often-each-path-is-taken">How often each path is taken</a>.</p>
 <div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> ak</span></span>
@@ -94,7 +101,10 @@ and the method are in
 <span class="line"><span style="--shiki-light:#032F62">"decide +kernel"</span><span style="--shiki-light:#D73A49"> in</span><span style="--shiki-light:#24292E"> r.certificate            </span><span style="--shiki-light:#6A737D"># True</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E">r </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.integrate(ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">), x)           </span><span style="--shiki-light:#6A737D"># sqrt(pi)/2 * erf(x)</span></span>
-<span class="line"><span style="--shiki-light:#24292E">r.certificate_status[</span><span style="--shiki-light:#032F62">"path"</span><span style="--shiki-light:#24292E">]                 </span><span style="--shiki-light:#6A737D"># "tactic"</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r.certificate_status[</span><span style="--shiki-light:#032F62">"path"</span><span style="--shiki-light:#24292E">]                 </span><span style="--shiki-light:#6A737D"># "kernel"</span></span>
+<span class="line"><span style="--shiki-light:#032F62">"Alkahest.Kernel.erf"</span><span style="--shiki-light:#D73A49"> in</span><span style="--shiki-light:#24292E"> r.certificate       </span><span style="--shiki-light:#6A737D"># True</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">r </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.integrate(ak.sqrt(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">), x)       </span><span style="--shiki-light:#6A737D"># an EllipticF answer</span></span>
 <span class="line"><span style="--shiki-light:#24292E">r.certificate_status[</span><span style="--shiki-light:#032F62">"kernel_detail"</span><span style="--shiki-light:#24292E">]        </span><span style="--shiki-light:#6A737D"># "withheld_special_function"</span></span></code></pre></div><p><code>alkahest.set_lean_certificate_mode(&quot;tactic&quot;)</code> emits tactic proofs only, and
 <code>&quot;kernel_native&quot;</code> closes kernel certificates with <code>native_decide</code>, which is
 faster on very large certificates but adds Lean&#39;s compiler to the trusted base.
@@ -258,8 +268,8 @@ lemmas in <code>Mathlib.MeasureTheory.Integral.IntervalIntegral.{Basic,FundThmCa
 <li><strong>New coverage.</strong> Mathlib v4.36 has <code>HasDerivAt.arsinh</code> and
 <code>Real.hasDerivAt_arcosh</code>, so integration certificates now cover <code>asinh</code> and
 <code>acosh</code> (on <code>1 &lt; u</code>), and <code>tanh</code> through <code>Real.tanh_eq_sinh_div_cosh</code>. It still
-has no <code>erf</code>, <code>Si</code>, <code>Ei</code> or <code>li</code>; answers using them stay withheld with
-<code>withheld_special_function</code>.</li>
+has no <code>erf</code>, <code>Si</code>, <code>Ei</code> or <code>li</code>; the reflective kernel defines them itself
+(<code>Alkahest.Kernel.Special</code>).</li>
 </ul>
 <ol>
 <li>Generates proof files via <code>tests/lean_corpus.py</code></li>
@@ -330,10 +340,12 @@ domain hypotheses (<code>log</code> arguments <code>≠ 0</code>, <code>sqrt</co
 under <code>tan u</code>). Polynomial × exp/sin/cos, rational functions with log/atan
 parts, log/exp towers, inverse trig, hyperbolic functions, multiple-angle
 trig and algebraic answers are covered, through the kernel where it encodes
-the answer and by tactics otherwise. <code>erf</code>, <code>erfi</code> and <code>Si</code> answers are
-certified by tactics, defining each function by its integral in the same
-file. <code>Ei</code>, <code>li</code>, <code>Shi</code>, <code>Ci</code>, Fresnel and elliptic answers and <code>RootSum</code>
-answers are withheld, and <code>certificate_status[&quot;detail&quot;]</code> names the reason
+the answer and by tactics otherwise. <code>erf</code>, <code>erfc</code>, <code>erfi</code>, <code>Si</code>, <code>Ci</code>, <code>Shi</code>,
+<code>Chi</code>, <code>Ei</code>, <code>li</code>, <code>Li₂</code> and Fresnel answers, and rational powers on <code>x &gt; 0</code>,
+are certified by the kernel, which defines each special function by its
+integral; in <code>&quot;tactic&quot;</code> mode <code>erf</code>, <code>erfi</code> and <code>Si</code> are defined in the
+certificate file itself. Elliptic and <code>RootSum</code> answers are withheld, and
+<code>certificate_status[&quot;detail&quot;]</code> names the reason
 (<code>withheld_special_function</code>, <code>withheld_rootsum</code>,
 <code>withheld_identity_not_reduced</code>, …).</li>
 <li>Solutions of <code>dsolve</code> (<code>experimental.dsolve_certificate</code>) and the PDE
@@ -417,7 +429,7 @@ conditional rewrites are excluded from the strict corpus.</p>
   <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/claim-graphs/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Claim graphs</span></a><a class="pager-next" href="/docs/guide/certificate-coverage/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Certificate coverage</span></a></nav>
   <footer class="doc-foot">
     <a class="foot-gh" href="https://github.com/alkahest-cas/alkahest/edit/main/docs/mdbook/src/lean-certs.md" rel="noopener" aria-label="View source on GitHub" title="View source on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-    <span class="foot-meta">alkahest 3.15.0</span>
+    <span class="foot-meta">alkahest 3.15.1</span>
   </footer>
 </main>
 <aside class="toc" aria-label="On this page">
