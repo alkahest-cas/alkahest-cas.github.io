@@ -123,7 +123,7 @@ please cite the original paper:</p>
 </tr>
 </thead><tbody><tr>
 <td><code>Template</code></td>
-<td>the tree shape, the operator tables (<code>0 1 id sq cube quartic exp sin cos tanh log abs</code>, <code>+ * - /</code>) and the dimension; <code>Template.instantiate(e, θ)</code> gives an ordinary <code>Expr</code></td>
+<td>the tree shape, the operator tables (<code>0 1 id sq cube quartic exp sin cos tanh log abs</code>, <code>+ * - /</code>) and the dimension, or a particle layout with the many-body leaves <code>R</code>, <code>R2</code>, <code>P</code>, <code>P2</code> (below); <code>Template.instantiate(e, θ)</code> gives an ordinary <code>Expr</code></td>
 </tr>
 <tr>
 <td><code>Problem</code></td>
@@ -217,6 +217,93 @@ but <code>finalize</code> verifies a solution against the exact integral
 it. On the paper&#39;s two high-dimensional examples <code>u = |x|²/d</code> is recovered at
 every <code>d</code> from 2 to 100 (eq. 32) and from 25 to 100 (eq. 33), and proved for
 every <code>d</code>.</p>
+<h2 id="many-body-leaves"><a class="hanchor" href="#many-body-leaves" aria-hidden="true" tabindex="-1">#</a>Many-body leaves</h2>
+<p>For <code>N</code> particles in <code>D</code> dimensions (<code>d = N·D</code> coordinates, particle-major:
+<code>x[m·D + a]</code> is coordinate <code>a</code> of particle <code>m</code>), a template built with
+<code>particles=(N, D)</code> may also use four pooled leaves. One weight is shared by
+every particle or pair, so each leaf is invariant under permutations of the
+particles and under rotations and reflections:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>token</th>
+<th>leaf</th>
+<th>parameters</th>
+</tr>
+</thead><tbody><tr>
+<td><code>R</code></td>
+<td><code>α Σ_m φ(|x_m|) + β</code></td>
+<td><code>α, β</code></td>
+</tr>
+<tr>
+<td><code>R2</code></td>
+<td><code>α Σ_m φ(|x_m|²) + β</code></td>
+<td><code>α, β</code></td>
+</tr>
+<tr>
+<td><code>P</code></td>
+<td><code>α Σ_{i&lt;j} φ(r_ij) + β</code>, <code>r_ij = |x_i − x_j|</code></td>
+<td><code>α, β</code></td>
+</tr>
+<tr>
+<td><code>P2</code></td>
+<td><code>α Σ_{i&lt;j} φ(r_ij²) + β</code></td>
+<td><code>α, β</code></td>
+</tr>
+</tbody></table></div>
+<p>Trees combine them as usual: <code>B(P,R2)</code> with <code>+</code> under <code>u = e^v</code> is the
+Jastrow form <code>ψ = exp(Σ_{i&lt;j} u(r_ij) + Σ_m w(|x_m|))</code>, <code>B(U(P),U(R2))</code>
+with <code>*</code> is a product of two such factors, and <code>L</code> leaves can sit beside
+them. The evaluator tabulates the jet <code>(S, ∇S, ΔS)</code> of each pooled
+invariant once per operator and point set, with
+<code>ΔΣ_{i&lt;j} φ(r_ij) = Σ_{i&lt;j} 2(φ&#39;&#39;(r_ij) + (D−1)φ&#39;(r_ij)/r_ij)</code>. The O(N²·D)
+pair sum is therefore paid once, and scoring a candidate costs O(N·D) per
+point, as for a coordinate leaf. A coincidence <code>r_ij = 0</code> makes the <code>P</code> and
+<code>R</code> jets non-finite, so the candidate scores <code>+inf</code>. <code>P2</code> and <code>R2</code> have no
+such division. <code>fex.TorchEvaluator</code> supports these leaves too.</p>
+<p><code>fex.Problem.many_body(N, D, one_body=, pair=)</code> is
+<code>H = −½ Σ_m Δ_m + Σ_m V₁(|x_m|) + Σ_{i&lt;j} V₂(r_ij)</code>, with <code>V₁</code> and <code>V₂</code> given
+as functions of the distance. With <code>form=&quot;log&quot;</code> (the default) it is the
+equation for <code>v = log ψ</code>, <code>−½(Δv + |∇v|²) + V = E</code>, under the centred
+least-squares loss. With <code>form=&quot;rayleigh&quot;</code> it is the Rayleigh quotient of
+<code>2H</code>.</p>
+<p>That equation is also solved by growing or singular functions. For
+example, Calogero–Moser with <code>λ → 1 − λ</code> gives a solution that is singular
+at coincidences. <code>fex.solve_many_body</code> therefore refits the best skeleton
+from sign-flipped starts and keeps the lowest-energy solution that decays
+outwards and is not singular at coincidences. That choice is a heuristic
+on sample points, not a proof of normalisability.</p>
+<p><code>fex.finalize_many_body</code> snaps the parameters to exact constants
+(rationals, the constants of <code>snap_candidates</code>, and quadratic surds
+<code>p + q√m</code> found by LLL). It then <strong>derives</strong> the energy exactly: it proves
+that <code>−½(Δv + |∇v|²) + V</code> reduces to a constant at the fitted <code>N</code>. The
+residual is assembled summand by summand, expanded, grouped by the
+particles each term involves and simplified group by group, so the cost
+grows like <code>N³</code>. This is an exact proof at the fitted <code>N</code>; nothing is
+sampled.</p>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> numpy </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> np</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> fex</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Calogero–Moser: H = −½Σ∂ᵢ² + ½Σxᵢ² + λ(λ−1)Σ_{i&#x3C;j}(xᵢ−xⱼ)⁻², λ = 2</span></span>
+<span class="line"><span style="--shiki-light:#24292E">n </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5"> 5</span></span>
+<span class="line"><span style="--shiki-light:#24292E">prob </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">pair</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#24292E"> r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">tpl </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Template.many_body(</span><span style="--shiki-light:#032F62">"B(P,R2)"</span><span style="--shiki-light:#24292E">, n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">rng </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> np.random.default_rng(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">pts </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.sample_particles(</span><span style="--shiki-light:#005CC5">400</span><span style="--shiki-light:#24292E">, n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">min_distance</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">0.05</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">res </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.solve_many_body(tpl, prob, pts, </span><span style="--shiki-light:#E36209">epochs</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">30</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">batch</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">32</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">out </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.finalize_many_body(res, prob, </span><span style="--shiki-light:#E36209">template</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">tpl, </span><span style="--shiki-light:#E36209">points</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">pts)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">out[</span><span style="--shiki-light:#032F62">"energy"</span><span style="--shiki-light:#24292E">]                     </span><span style="--shiki-light:#6A737D"># 45/2  (= ωN/2 + ωλN(N−1)/2)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">out[</span><span style="--shiki-light:#032F62">"verification"</span><span style="--shiki-light:#24292E">][</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">]     </span><span style="--shiki-light:#6A737D"># 'exactly_verified'</span></span></code></pre></div><p>The pair-leaf Jastrow form and the energy formula are those of F. Calogero,
+<em>Solution of the one-dimensional N-body problems with quadratic and/or
+inversely quadratic pair potentials</em>, J. Math. Phys. 12, 419 (1971). For
+<code>N</code> coupled oscillators (<code>V₂ = k r²/2</code>, the Moshinsky model generalised)
+the same pipeline recovers
+<code>log ψ = −ω/2 Σ|x_m|² − (Ω−ω)/(2N) Σ r_ij²</code> with <code>Ω = √(ω² + kN)</code> and
+<code>E₀ = D/2 (ω + (N−1)Ω)</code>, an exact quadratic surd, at every <code>N</code> from 2 to 10
+(<code>benchmarks/fex/bench_many_body.py</code>).</p>
+<p>For a sampler, <code>Evaluator.value_jacobian(e, θ, points)</code> gives <code>∂u/∂θ</code> at
+arbitrary points. <code>Evaluator.jet_vjp(e, θ, points, seeds)</code> gives
+<code>Σ_p seeds_p · ∂(u, Δu, ∇u)_p/∂θ</code>, for example the gradient of a mean local
+energy.</p>
 
   </article>
   <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/method-of-lines/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Method of lines: symbolic PDE to compiled ODE/DAE</span></a><a class="pager-next" href="/docs/guide/many-body/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Many-body systems: proofs for every N</span></a></nav>
@@ -227,7 +314,7 @@ every <code>d</code>.</p>
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#origin-and-credit">Origin and credit</a></li><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#origin-and-credit">Origin and credit</a></li><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li><li class="d2"><a href="#many-body-leaves">Many-body leaves</a></li></ul>
   </div>
 </aside>
 </div>
