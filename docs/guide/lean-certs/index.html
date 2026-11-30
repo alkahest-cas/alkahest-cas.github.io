@@ -69,18 +69,20 @@ a result has.</p>
 an expression AST plus a witness (an atom table, the relations used, the
 cofactors). A checker written in Lean, <a href="/docs/guide/lean-kernel/"><code>Alkahest.Kernel</code></a>,
 decides it with <code>decide +kernel</code>, and a soundness theorem proved once in the
-library (<code>integral_sound</code>, <code>ode_sound</code>, <code>pde_sound</code>) turns <code>check = true</code>
-into the statement. The checker computes derivatives itself, so nothing
-Alkahest computed is trusted: a wrong witness makes the check fail. This is
-the default for indefinite integrals, for <code>dsolve</code> solutions
-(<code>experimental.dsolve_certificate</code>) and for the PDE residuals of
-<code>fex.finalize</code>.</li>
+library (<code>integral_sound</code>, <code>defint_sound</code>, <code>ode_sound</code>, <code>pde_sound</code>) turns
+<code>check = true</code> into the statement. The checker computes derivatives itself,
+so nothing Alkahest computed is trusted: a wrong witness makes the check
+fail. This is the default for indefinite and definite integrals, for
+<code>dsolve</code> solutions (<code>experimental.dsolve_certificate</code>) and for the PDE
+residuals of <code>fex.finalize</code>. For a definite integral the checker also proves
+every side condition on all of <code>[a, b]</code> with rational interval enclosures
+(<a href="/docs/guide/lean-kernel/#definite-integrals">Definite integrals</a>).</li>
 <li><strong>Tactic proofs (<code>&quot;tactic&quot;</code>).</strong> A Mathlib proof script built node by node
 (<code>HasDerivAt</code> lemmas, <code>linear_combination</code>, <code>simp</code>, interval FTC, …). Integrals
 whose answer the kernel does not encode (<code>RootSum</code>, elliptic functions,
-constants of unproved sign) fall back to it, and derivatives,
-definite integrals, limits, sums, resultants and rewrite logs use it
-throughout.</li>
+constants of unproved sign) fall back to it, as do definite integrals the
+interval decider cannot handle; derivatives, limits, sums, resultants and
+rewrite logs use it throughout.</li>
 </ul>
 <p>All 240 indefinite-integral certificates emitted over three corpora (272
 integrands) take the kernel path; with the published 3.15.0 wheel it was 218 of
@@ -216,6 +218,10 @@ these corpora:</p>
 <tr>
 <td><code>tests/lean_integrate_corpus.py</code></td>
 <td>indefinite integrals, twice: the default mode and <code>--mode tactic</code></td>
+</tr>
+<tr>
+<td><code>tests/lean_definite_corpus.py</code></td>
+<td>definite integrals, twice: the default mode (<code>defint_sound</code>) and <code>--mode tactic</code></td>
 </tr>
 <tr>
 <td><code>tests/lean_ode_corpus.py</code></td>
@@ -358,7 +364,14 @@ pointwise <code>log(x)</code> / <code>sqrt(x)</code> (<code>x log x</code>, <cod
 (<code>log(x²)</code>, <code>log(sqrt(x²−1)+x)</code>) stay withheld. <code>∫ x log x</code> stays
 withheld: <code>d/dx</code> of its antiderivative has an n-ary inverse cancellation
 (<code>x² · x⁻¹ · ½</code>) that the two-factor <code>field_simp</code> encoding does not close.</li>
-<li>Definite integrals <code>∫ x in a..b, f x = F b - F a</code> of the same base family
+<li>Definite integrals <code>∫ x in a..b, f x = F b - F a</code> through the kernel
+(<code>defint_sound</code>) whenever the indefinite antiderivative is in the kernel&#39;s
+fragment and every side condition can be proved on <code>[a, b]</code> by the interval
+decider: rational, <code>π</code>-multiple or other constant endpoints; symbolic
+endpoints when no condition depends on <code>x</code>. Improper integrals and interior
+or endpoint singularities are refused (<code>withheld_improper_integral</code>,
+<code>withheld_interval_singularity</code>). Otherwise the tactic emitter covers
+definite integrals of the same base family
 (<code>sin</code>, <code>cos</code>, <code>exp</code>, <code>xⁿ</code>), <strong>plus finite sums and numeric-literal constant
 multiples of those terms</strong> (<code>∫ (sin x + cos x)</code>, <code>∫ 3·cos x</code>, <code>∫ -exp x</code>,
 <code>∫ (x² + sin x + 3·cos x)</code>, …), certified via Mathlib&#39;s interval-FTC lemma

@@ -62,7 +62,7 @@
 <section class="sym" id="to_lean"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">to_lean</span>(<span class="sig-p">arg</span>)</code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#to_lean" aria-label="Link to to_lean">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L10956" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#to_lean" aria-label="Link to to_lean">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L10990" rel="noopener">source</a></div>
 </div><div class="sym-body"><p><code>alkahest.to_lean(expr_or_result) -&gt; str</code></p>
 <p>Generate a Lean 4 proof certificate from a derivation.</p>
 <p>Accepts:</p>
@@ -94,11 +94,13 @@ no Lean encoding at all), it raises
 <section class="sym" id="set_lean_certificate_mode"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">set_lean_certificate_mode</span>(<span class="sig-p">mode</span>)</code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#set_lean_certificate_mode" aria-label="Link to set_lean_certificate_mode">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L3860" rel="noopener">source</a></div>
-</div><div class="sym-body"><p>Select how indefinite-integration Lean certificates are produced.</p>
+  <div class="sym-links"><a class="hanchor-inline" href="#set_lean_certificate_mode" aria-label="Link to set_lean_certificate_mode">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L3862" rel="noopener">source</a></div>
+</div><div class="sym-body"><p>Select how integration Lean certificates are produced.</p>
 <p><code>&quot;auto&quot;</code> (the default) emits a reflective certificate checked by the
 <code>Alkahest.Kernel</code> library with <code>decide +kernel</code> and falls back to the
 <code>HasDerivAt</code> tactic emitter for shapes the kernel does not encode.
+Definite integrals follow the same mode: the kernel&#39;s <code>defint_sound</code>
+first, then the tactic interval-FTC certificate.
 <code>&quot;kernel_native&quot;</code> checks the same certificate with <code>native_decide</code>
 (faster on huge certificates; adds Lean&#39;s compiler to the trusted base).
 <code>&quot;tactic&quot;</code> uses only the tactic emitter. <code>certificate_status[&quot;path&quot;]</code>
@@ -107,14 +109,14 @@ reports which one produced a certificate.</p>
 <section class="sym" id="lean_certificate_mode"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">lean_certificate_mode</span>()</code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#lean_certificate_mode" aria-label="Link to lean_certificate_mode">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L3874" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#lean_certificate_mode" aria-label="Link to lean_certificate_mode">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/alkahest-py/src/lib.rs#L3876" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>The current Lean certificate mode (see <a href="/docs/api/certificates/#set_lean_certificate_mode"><code>set_lean_certificate_mode()</code></a>).</p>
 </div></section>
 <h2 id="certifiability"><a class="hanchor" href="#certifiability" aria-hidden="true" tabindex="-1">#</a>Certifiability</h2>
 <section class="sym" id="certifiable"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">certifiable</span>(<span class="sig-p">op</span>, <span class="sig-p">*args</span>, <span class="sig-p">mode</span><span class="sig-ann">: str</span><span class="sig-def">='verify'</span>, <span class="sig-p">**kwargs</span>)<span class="sig-ret"> → Certifiability</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#certifiable" aria-label="Link to certifiable">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L705" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#certifiable" aria-label="Link to certifiable">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L715" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Will running <em>op</em> on these arguments produce a Lean certificate?</p>
 
 <div class="doc-sub">Parameters</div><dl class="params"><div class="param"><dt><code class="pname">op</code><span class="ptype">str or callable</span></dt><dd><p>Operation name (<code>&quot;integrate&quot;</code>) or the function itself
@@ -157,7 +159,7 @@ certificate in hand.</p>
     <span class="sig-p">error</span><span class="sig-ann">: Exception | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">evidence</span><span class="sig-ann">: dict[str, Any] | None</span><span class="sig-def">=None</span>
 )</code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#Certifiability" aria-label="Link to Certifiability">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L588" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#Certifiability" aria-label="Link to Certifiability">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L598" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>The answer to &quot;will this call yield a Lean certificate?&quot;.</p>
 <p>Truthy exactly when a certificate is (or would be) produced, so it drops
 into <code>if certifiable(...):</code> — but it carries the <em>reason</em>, which is what
@@ -184,14 +186,14 @@ to use it does not pay for the computation twice.</p>
 </dd></div><div class="param"><dt><code class="pname">error</code><span class="ptype">Exception or None</span></dt><dd><p>The exception raised by the operation, if any.</p>
 </dd></div><div class="param"><dt><code class="pname">evidence</code><span class="ptype">dict or None</span></dt><dd><p>The ledger row backing this answer.</p>
 </dd></div></dl><div class="members"><div class="members-title">Methods</div><div class="member" id="Certifiability.as_dict">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">as_dict</span>()<span class="sig-ret"> → dict[str, Any]</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#Certifiability.as_dict" aria-label="Link to Certifiability.as_dict">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L676" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">as_dict</span>()<span class="sig-ret"> → dict[str, Any]</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#Certifiability.as_dict" aria-label="Link to Certifiability.as_dict">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L686" rel="noopener">source</a></div></div>
   <div class="member-body"><p>JSON-serialisable view (omits <code>result</code>, which is not serialisable).</p>
 </div>
 </div></div></div></section>
 <section class="sym" id="require_certificate"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">require_certificate</span>(<span class="sig-p">result</span>)</code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#require_certificate" aria-label="Link to require_certificate">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L842" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#require_certificate" aria-label="Link to require_certificate">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L852" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return <em>result</em> if it carries a Lean certificate; otherwise raise.</p>
 <p>The per-call form of the ambient
 <code>with alkahest.context(require_certificate=True)</code> mode. Use it to turn a
@@ -215,7 +217,7 @@ rewrite rules in its remediation text.</p>
 <section class="sym" id="certificate_coverage"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">certificate_coverage</span>(<span class="sig-p">operation</span><span class="sig-ann">: str | None</span><span class="sig-def">=None</span>)<span class="sig-ret"> → list[dict[str, Any]]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#certificate_coverage" aria-label="Link to certificate_coverage">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L491" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#certificate_coverage" aria-label="Link to certificate_coverage">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_certificates.py#L501" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return the generated per-operation certificate coverage table.</p>
 <p>Each row describes one shape class:</p>
 <div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">{</span></span>
