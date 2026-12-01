@@ -228,7 +228,290 @@ instead of being approximated.</p>
 <div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">try</span><span style="--shiki-light:#24292E">:</span></span>
 <span class="line"><span style="--shiki-light:#24292E">    akx.many_body_simplify(akx.pair_sum(xj </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> xi, i, j, N), x, N)</span></span>
 <span class="line"><span style="--shiki-light:#D73A49">except</span><span style="--shiki-light:#24292E"> akx.PairSumError </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> e:</span></span>
-<span class="line"><span style="--shiki-light:#005CC5">    print</span><span style="--shiki-light:#24292E">(e.code)          </span><span style="--shiki-light:#6A737D"># → E-MB-004   (not a sum over unordered pairs)</span></span></code></pre></div><h2 id="references"><a class="hanchor" href="#references" aria-hidden="true" tabindex="-1">#</a>References</h2>
+<span class="line"><span style="--shiki-light:#005CC5">    print</span><span style="--shiki-light:#24292E">(e.code)          </span><span style="--shiki-light:#6A737D"># → E-MB-004   (not a sum over unordered pairs)</span></span></code></pre></div><h2 id="antisymmetry-and-slater-determinants"><a class="hanchor" href="#antisymmetry-and-slater-determinants" aria-hidden="true" tabindex="-1">#</a>Antisymmetry and Slater determinants</h2>
+<p>Fermionic wavefunctions are antisymmetric under the exchange of two
+particles; bosonic ones (and Jastrow factors) are symmetric. Alkahest decides
+these claims <strong>exactly</strong>. Each claim comes back as</p>
+<ul>
+<li><code>&quot;proved&quot;</code> — an exact identity;</li>
+<li><code>&quot;refuted&quot;</code> — with a <em>witness</em>: an exact rational point and particle swap at
+which a rigorous ball enclosure of <code>ψ(τx) ∓ ψ(x)</code> excludes zero;</li>
+<li><code>&quot;undecided&quot;</code> — neither could be established. Nothing is guessed, and a
+floating-point evaluation is never used as a proof.</li>
+</ul>
+<h3 id="exchange-symmetry-at-concrete-n"><a class="hanchor" href="#exchange-symmetry-at-concrete-n" aria-hidden="true" tabindex="-1">#</a>Exchange symmetry at concrete <code>N</code></h3>
+<p><code>exchange_symmetry(psi, particles, blocks=None)</code> takes one coordinate symbol
+per particle (1D) or a list of <code>D</code> symbols per particle. It checks the
+adjacent transpositions <code>(i, i+1)</code>, which generate the symmetric group, by
+structural sign rules (a pair product&#39;s factors are matched up to sign in any
+order, <code>|u| = |v|</code> when <code>u = ±v</code>, any function of invariant arguments is
+invariant), then exact polynomial identities over ℚ, then the sound zero
+test.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> ak</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> exchange_symmetry</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">pool </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.ExprPool()</span></span>
+<span class="line"><span style="--shiki-light:#24292E">x1, x2, x3 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (pool.symbol(</span><span style="--shiki-light:#D73A49">f</span><span style="--shiki-light:#032F62">"x</span><span style="--shiki-light:#005CC5">{</span><span style="--shiki-light:#24292E">i</span><span style="--shiki-light:#005CC5">}</span><span style="--shiki-light:#032F62">"</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> i </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">gauss </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(pool.rational(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (x1</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x2</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x3</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># The free-fermion ground state in a 1D trap: Vandermonde × Gaussian.</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (x1 </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x2) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (x1 </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x3) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (x2 </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x3) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> gauss</span></span>
+<span class="line"><span style="--shiki-light:#24292E">rep </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> exchange_symmetry(psi, [x1, x2, x3])</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(rep.kind)                       </span><span style="--shiki-light:#6A737D"># antisymmetric</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(rep.symmetric.status)           </span><span style="--shiki-light:#6A737D"># refuted (with a witness)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># A symmetric function wrongly claimed antisymmetric is refuted by a swap.</span></span>
+<span class="line"><span style="--shiki-light:#24292E">e2 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (x1 </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x2 </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> x1 </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x3 </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> x2 </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x3) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> gauss</span></span>
+<span class="line"><span style="--shiki-light:#24292E">bad </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> exchange_symmetry(e2, [x1, x2, x3])</span></span>
+<span class="line"><span style="--shiki-light:#24292E">w </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> bad.antisymmetric.witness</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(bad.antisymmetric.status, w[</span><span style="--shiki-light:#032F62">"swap"</span><span style="--shiki-light:#24292E">])   </span><span style="--shiki-light:#6A737D"># refuted (0, 1)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(w[</span><span style="--shiki-light:#032F62">"point"</span><span style="--shiki-light:#24292E">][</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">][</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">])                      </span><span style="--shiki-light:#6A737D"># an exact Fraction coordinate</span></span></code></pre></div><p><strong>Spin sectors.</strong> A spin-resolved wavefunction need only be antisymmetric
+within each spin block. Pass the blocks as a partition of the particle
+indices, e.g. <code>(N↑, N↓) = (2, 1)</code>:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">psi_spin </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (x2 </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x1) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> gauss          </span><span style="--shiki-light:#6A737D"># det↑(x1, x2) · det↓(x3)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry(psi_spin, [x1, x2, x3], </span><span style="--shiki-light:#E36209">blocks</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">[[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">], [</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">]]).kind)  </span><span style="--shiki-light:#6A737D"># antisymmetric</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry(psi_spin, [x1, x2, x3]).antisymmetric.status)        </span><span style="--shiki-light:#6A737D"># refuted</span></span></code></pre></div><h3 id="for-every-n-structural-proofs"><a class="hanchor" href="#for-every-n-structural-proofs" aria-hidden="true" tabindex="-1">#</a>For every <code>N</code>: structural proofs</h3>
+<p><code>exchange_symmetry_symbolic(psi, bases, N)</code> decides the claims for <strong>all</strong>
+particle numbers at once. Particle <code>i</code> is <code>(Indexed(b, i) for b in bases)</code>.
+It recognises:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>form</th>
+<th>verdict</th>
+<th>why</th>
+</tr>
+</thead><tbody><tr>
+<td><code>Sum(f(r_i), i, 1, N)</code>, <code>IndexedProduct(f(r_i), i, 1, N)</code></td>
+<td>symmetric</td>
+<td>reindexing; the body may depend on <code>i</code> only through <code>r_i</code> (checked)</td>
+</tr>
+<tr>
+<td><code>Sum(Sum(g(r_i, r_j), j, i+1, N), i, 1, N)</code> with <code>g(a,b) = g(b,a)</code></td>
+<td>symmetric</td>
+<td>a permutation only permutes unordered pairs</td>
+</tr>
+<tr>
+<td>the same with <code>IndexedProduct</code></td>
+<td>symmetric for symmetric <code>g</code>, antisymmetric for <code>g(a,b) = −g(b,a)</code></td>
+<td><code>σ</code> flips <code>inv(σ)</code> pairs, so the product picks up <code>sgn σ</code> (the Vandermonde)</td>
+</tr>
+<tr>
+<td><code>SlaterDet(φ, a, i, N) = det[φ_a(r_i)]</code></td>
+<td>antisymmetric</td>
+<td>exchanging particles exchanges columns</td>
+</tr>
+<tr>
+<td>products, powers, <code>abs</code> and functions of these</td>
+<td>combined by sign rules</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>The side condition on <code>g</code> is checked exactly, in two fresh variables. A claim
+that is not proved this way is tried at <code>N = 2, 3, 4</code>; a counterexample there
+refutes &quot;for every <code>N</code>&quot;. Otherwise it stays undecided: a pattern seen at a few
+<code>N</code> is never reported as a proof.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> (</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    IndexedProduct, Indexed, SlaterDet, Sum, exchange_symmetry_symbolic,</span></span>
+<span class="line"><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">x </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">N, i, j, a </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (pool.symbol(s, </span><span style="--shiki-light:#032F62">"integer"</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> s </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#032F62">"N"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"i"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"j"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"a"</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">vandermonde </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> IndexedProduct(IndexedProduct(Indexed(x, i) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> Indexed(x, j), j, i </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">, N), i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">trap </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(pool.rational(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> Sum(Indexed(x, i) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">rep </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> exchange_symmetry_symbolic(vandermonde </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> trap, [x], N)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(rep.antisymmetric.status)       </span><span style="--shiki-light:#6A737D"># proved</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> lemma </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> rep.lemmas:</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">    print</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#032F62">"-"</span><span style="--shiki-light:#24292E">, lemma[:</span><span style="--shiki-light:#005CC5">60</span><span style="--shiki-light:#24292E">], </span><span style="--shiki-light:#032F62">"..."</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># A Calogero Jastrow factor ∏_{i&#x3C;j} |x_i − x_j|^λ is symmetric for every N.</span></span>
+<span class="line"><span style="--shiki-light:#24292E">lam </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"lambda"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">cal </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> IndexedProduct(IndexedProduct(ak.abs(Indexed(x, i) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> Indexed(x, j)) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#24292E"> lam, j, i </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">, N), i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry_symbolic(cal, [x], N).kind)          </span><span style="--shiki-light:#6A737D"># symmetric</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Σ_i i·x_i depends on the label i itself: refuted at N = 2.</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry_symbolic(Sum(i </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> Indexed(x, i), i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N), [x], N).kind)  </span><span style="--shiki-light:#6A737D"># neither</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># det[x_i^(a-1)] for symbolic N</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry_symbolic(SlaterDet(Indexed(x, i) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#24292E"> (a </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">), a, i, N), [x], N).kind)</span></span></code></pre></div><h3 id="slater-determinants"><a class="hanchor" href="#slater-determinants" aria-hidden="true" tabindex="-1">#</a>Slater determinants</h3>
+<p><code>SlaterDeterminant(orbitals, orbital_vars, particles)</code> is <code>det[φ_a(r_b)]</code>
+with <code>A_{ab} = φ_a(r_b)</code> (rows orbitals, columns particles).</p>
+<p><strong>Closed forms.</strong> When every orbital is <code>p_a(r)·g(r)</code> with polynomial <code>p_a</code>
+and one common factor <code>g</code>, <code>det A = det[p_a(r_b)] · ∏_b g(r_b)</code>. In 1D with
+<code>deg p_a</code> running over <code>0 … N−1</code> this is the Vandermonde identity
+<code>det[p_a(x_b)] = sgn(π) ∏_a lc(p_a) ∏_{i&lt;j}(x_j − x_i)</code> (sort the rows by
+degree; the rest is a triangular change of basis). That covers the
+harmonic-oscillator orbitals (Hermite polynomials × <code>e^{−x²/2}</code>). In more
+dimensions (the 2D oscillator closed shells) the polynomial determinant is
+expanded exactly.</p>
+<p><strong>Derivatives.</strong> Particle <code>b</code> appears only in column <code>b</code>, so Jacobi&#39;s formula
+gives exact local-energy ingredients:</p>
+<div class="code" data-lang="text"><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki"><code>∂_{b,k} log det A = tr(A⁻¹ ∂_{b,k} A) = Σ_a (A⁻¹)_{ba} ∂_k φ_a(r_b)
+Δ_b det A / det A = Σ_a (A⁻¹)_{ba} Δφ_a(r_b),    Δ_b log det = Δ_b det/det − |∇_b log det|²</code></pre></div><p><code>grad_log(b, k)</code> and <code>laplacian_ratio(b)</code> return these as exact expressions
+(for polynomial × common-factor orbitals, <code>∂ det P / det P + ∂g/g</code>;
+otherwise the Cramer quotient of two determinants).</p>
+<p><strong>Exact eigenstates.</strong> <code>verify_eigenstate(psi, coords, V, E)</code> decides
+<code>−½Δψ + Vψ = Eψ</code> for <code>ψ = P·exp(Q)</code> (<code>P</code>, <code>Q</code>, <code>V</code>, <code>E</code> polynomials) as a
+polynomial identity: dividing by <code>e^Q &gt; 0</code>,
+<code>−½(ΔP + 2∇P·∇Q + P(ΔQ + |∇Q|²)) + (V − E)P = 0</code>. Any other symbol is a
+parameter, so a proof holds for all of its values. A false claim is refuted
+at an exact rational point.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> SlaterDeterminant, verify_eigenstate</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">X </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">g </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(pool.rational(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> X</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">hermite </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.integer(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">), X, X</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">, X</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5"> 3</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> X]           </span><span style="--shiki-light:#6A737D"># He_0..He_3</span></span>
+<span class="line"><span style="--shiki-light:#24292E">xs </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.symbol(</span><span style="--shiki-light:#D73A49">f</span><span style="--shiki-light:#032F62">"x</span><span style="--shiki-light:#005CC5">{</span><span style="--shiki-light:#24292E">k</span><span style="--shiki-light:#005CC5">}</span><span style="--shiki-light:#032F62">"</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> k </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> range</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">5</span><span style="--shiki-light:#24292E">)]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">det </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> SlaterDeterminant([h </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> g </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> h </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> hermite], [X], xs)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">cf </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> det.closed_form()</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(cf[</span><span style="--shiki-light:#032F62">"kind"</span><span style="--shiki-light:#24292E">], cf[</span><span style="--shiki-light:#032F62">"coefficient"</span><span style="--shiki-light:#24292E">])                             </span><span style="--shiki-light:#6A737D"># vandermonde 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">V </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.rational(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#005CC5"> sum</span><span style="--shiki-light:#24292E">(v</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> for</span><span style="--shiki-light:#24292E"> v </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> xs)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(det.verify_eigenstate(V, pool.integer(</span><span style="--shiki-light:#005CC5">8</span><span style="--shiki-light:#24292E">)).status)          </span><span style="--shiki-light:#6A737D"># proved: E = N²/2 = 8</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(det.verify_eigenstate(V, pool.integer(</span><span style="--shiki-light:#005CC5">7</span><span style="--shiki-light:#24292E">)).status)          </span><span style="--shiki-light:#6A737D"># refuted</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Same for every trap frequency ω (a parameter):</span></span>
+<span class="line"><span style="--shiki-light:#24292E">w </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"omega"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"positive"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">vdm </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5"> 1</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> p </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> range</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">):</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">    for</span><span style="--shiki-light:#24292E"> q </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> range</span><span style="--shiki-light:#24292E">(p </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">):</span></span>
+<span class="line"><span style="--shiki-light:#24292E">        vdm </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> vdm </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (xs[p] </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> xs[q])</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi_w </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> vdm </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">w </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#005CC5"> sum</span><span style="--shiki-light:#24292E">(v</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> for</span><span style="--shiki-light:#24292E"> v </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> xs))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(verify_eigenstate(psi_w, xs, w</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> V, </span><span style="--shiki-light:#005CC5">8</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> w).status)      </span><span style="--shiki-light:#6A737D"># proved for all ω</span></span></code></pre></div><p>Validation results (exact, in the test suite):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>system</th>
+<th>claim</th>
+<th>result</th>
+</tr>
+</thead><tbody><tr>
+<td>free fermions, 1D trap, <code>N = 2…6</code></td>
+<td><code>ψ = ∏_{i&lt;j}(x_i−x_j)·e^{−Σx²/2}</code>, <code>E = N²/2</code></td>
+<td>proved; antisymmetric proved; <code>E ± ½</code> refuted</td>
+</tr>
+<tr>
+<td>same, symbolic <code>ω</code></td>
+<td><code>E = ωN²/2</code> for <code>V = ω²Σx²/2</code></td>
+<td>proved for every <code>ω</code></td>
+</tr>
+<tr>
+<td>Calogero–Moser at <code>λ = 1</code></td>
+<td><code>g = λ(λ−1) = 0</code>, <code>E₀ = ωN/2 + ωλN(N−1)/2 = N²/2</code>, `ψ_Cal =</td>
+<td>ψ_F</td>
+</tr>
+<tr>
+<td>2D oscillator closed shells</td>
+<td><code>N = 3</code>: <code>E = 5</code>; <code>N = 6</code>: <code>E = 14</code></td>
+<td>proved; <code>E − 1</code> refuted</td>
+</tr>
+<tr>
+<td>helium-like singlet <code>φ(r₁)φ(r₂)e^{r₁₂/2}</code></td>
+<td>spatial part symmetric, spin blocks of size one</td>
+<td>proved</td>
+</tr>
+<tr>
+<td>helium-like triplet <code>det[1s, 2s]</code></td>
+<td>antisymmetric</td>
+<td>proved</td>
+</tr>
+<tr>
+<td>Vandermonde × Gaussian, symbolic <code>N</code></td>
+<td>antisymmetric, and <code>Hψ = (N²/2)ψ</code>, for every <code>N</code></td>
+<td>proved (pair-product lemma; <code>verify_many_body</code>)</td>
+</tr>
+</tbody></table></div>
+<p>(<code>E₀</code> for Calogero–Moser is from Calogero, <em>J. Math. Phys.</em> 12, 419 (1971);
+at <code>λ = 1</code> the interaction vanishes and the ground state is the free-fermion
+Slater determinant up to sign.)</p>
+<p>For <strong>every <code>N</code> at once</strong>, the two layers on this page combine: the pair
+product <code>∏_{i&lt;j}(x_i − x_j)</code> is antisymmetric by the exchange lemma, and
+<code>verify_many_body</code> proves the energy with the pair-sum algebra above (the
+three-body term <code>Σ 1/((a−b)(a−c))</code> over cyclic orders vanishes):</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">p2 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.ExprPool()</span></span>
+<span class="line"><span style="--shiki-light:#24292E">xf </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p2.symbol(</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">Nf </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p2.symbol(</span><span style="--shiki-light:#032F62">"N"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"integer"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">fi, fj </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p2.symbol(</span><span style="--shiki-light:#032F62">"i"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"integer"</span><span style="--shiki-light:#24292E">), p2.symbol(</span><span style="--shiki-light:#032F62">"j"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"integer"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">ui, uj </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.particle(xf, fi), akx.particle(xf, fj)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi_f </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.pair_product(ui </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> uj, fi, fj, Nf) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">akx.Sum(ui</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, fi, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, Nf) </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">V_f </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.Sum(ui</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, fi, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, Nf) </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(akx.verify_many_body(psi_f, V_f, Nf</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, xf, Nf, </span><span style="--shiki-light:#E36209">concrete</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">))[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># → exactly_verified</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(akx.verify_many_body(psi_f, V_f, Nf</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">, xf, Nf, </span><span style="--shiki-light:#E36209">concrete</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">,))[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># → refuted</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry_symbolic(psi_f, [xf], Nf).kind)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># → antisymmetric</span></span></code></pre></div><h3 id="slaterjastrow"><a class="hanchor" href="#slaterjastrow" aria-hidden="true" tabindex="-1">#</a>Slater–Jastrow</h3>
+<p><code>SlaterJastrow(up, down, U)</code> is <code>ψ = det↑ · det↓ · exp(U)</code> (particles up
+first). <code>.exchange()</code> is the spin-resolved check; <code>.local_energy(V)</code> is the
+exact <code>Hψ/ψ</code> from
+<code>Δ_iψ/ψ = Δ_i D/D + 2∇_i log D · ∇_i U + Δ_i U + |∇_i U|²</code>.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> SlaterJastrow</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">o </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.symbol(s) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> s </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"y"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"z"</span><span style="--shiki-light:#24292E">)]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r1 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.symbol(s) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> s </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#032F62">"x1"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"y1"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"z1"</span><span style="--shiki-light:#24292E">)]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r2 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.symbol(s) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> s </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#032F62">"x2"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"y2"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#032F62">"z2"</span><span style="--shiki-light:#24292E">)]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">phi </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> ak.sqrt(</span><span style="--shiki-light:#005CC5">sum</span><span style="--shiki-light:#24292E">(c</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> for</span><span style="--shiki-light:#24292E"> c </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> o)))                 </span><span style="--shiki-light:#6A737D"># 1s, Z = 2</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r12 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.sqrt(</span><span style="--shiki-light:#005CC5">sum</span><span style="--shiki-light:#24292E">((p </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> q) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> for</span><span style="--shiki-light:#24292E"> p, q </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> zip</span><span style="--shiki-light:#24292E">(r1, r2)))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">up </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> SlaterDeterminant([phi], o, [r1])</span></span>
+<span class="line"><span style="--shiki-light:#24292E">down </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> SlaterDeterminant([phi], o, [r2])</span></span>
+<span class="line"><span style="--shiki-light:#24292E">sj </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> SlaterJastrow(up, down, r12 </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(sj.exchange().kind)                                        </span><span style="--shiki-light:#6A737D"># trivial: one electron per spin</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(exchange_symmetry(sj.value, [r1, r2]).kind)                </span><span style="--shiki-light:#6A737D"># symmetric: the singlet's spatial part</span></span></code></pre></div><h3 id="float64-evaluation-for-vmc"><a class="hanchor" href="#float64-evaluation-for-vmc" aria-hidden="true" tabindex="-1">#</a>Float64 evaluation for VMC</h3>
+<p><code>SlaterJastrowEvaluator(orbitals_up, orbitals_down, orbital_vars, pair_same=u, pair_opp=u, r=r)</code> compiles <code>ψ = det↑ · det↓ · exp(Σ_{i&lt;j} u_{σσ&#39;}(r_ij))</code>
+once (orbital gradients and Laplacians and <code>u′, u″</code> are derived exactly) and
+evaluates <code>sign(ψ)</code>, <code>log|ψ|</code>, <code>∇ψ/ψ</code> and <code>Δψ/ψ</code> at a batch of points: one
+LU factorisation and inverse per spin block and point (<code>O(N³)</code>), <code>O(N²)</code> for
+the Jastrow part, parallel over points. These are floating-point numbers for
+Monte Carlo — statistical inputs, not certificates.</p>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> numpy </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> np</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> SlaterJastrowEvaluator</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">ev </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> SlaterJastrowEvaluator([h </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> g </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> h </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> hermite], [], [X])</span></span>
+<span class="line"><span style="--shiki-light:#24292E">pts </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> np.random.default_rng(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">).normal(</span><span style="--shiki-light:#E36209">size</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">1000</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">vals </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ev.evaluate(pts)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">e_loc </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> vals.local_energy(</span><span style="--shiki-light:#005CC5">0.5</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> (pts</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">).sum(</span><span style="--shiki-light:#E36209">axis</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(np.allclose(e_loc, </span><span style="--shiki-light:#005CC5">8.0</span><span style="--shiki-light:#24292E">))                                   </span><span style="--shiki-light:#6A737D"># True: an exact eigenstate</span></span></code></pre></div><p>Throughput of the evaluator (all four outputs) on 3D harmonic-oscillator
+closed shells with Padé pair Jastrow factors, <code>N↑ = N↓ = N/2</code>
+(<code>benchmarks/many_body/bench_slater_jastrow.py</code>, one shared 32-core machine):</p>
+<div class="table-wrap"><table><thead><tr>
+<th><code>N</code></th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>16</th>
+<th>20</th>
+<th>32</th>
+<th>40</th>
+<th>64</th>
+<th>70</th>
+</tr>
+</thead><tbody><tr>
+<td>µs / point, 1 thread</td>
+<td>0.35</td>
+<td>0.95</td>
+<td>3.3</td>
+<td>11.9</td>
+<td>17.7</td>
+<td>47</td>
+<td>73</td>
+<td>206</td>
+<td>246</td>
+</tr>
+<tr>
+<td>points / s, 32 threads</td>
+<td>6.5 M</td>
+<td>3.9 M</td>
+<td>2.0 M</td>
+<td>855 k</td>
+<td>548 k</td>
+<td>256 k</td>
+<td>173 k</td>
+<td>69 k</td>
+<td>57 k</td>
+</tr>
+</tbody></table></div>
+<p>The single-thread cost grows like <code>N³</code> for large <code>N</code> (LU and the inverse) on
+top of the <code>O(N²)</code> orbital and pair evaluations. Compiling the orbitals (with
+their exact derivatives) takes 4–40 ms.</p>
+<h2 id="references"><a class="hanchor" href="#references" aria-hidden="true" tabindex="-1">#</a>References</h2>
 <ul>
 <li>F. Calogero, <em>Solution of the one-dimensional N-body problems with
 quadratic and/or inversely quadratic pair potentials</em>, J. Math. Phys. 12,
@@ -254,7 +537,7 @@ exact concrete-<code>N</code> check.</p>
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#representation">Representation</a></li><li class="d2"><a href="#calculus-with-a-symbolic-particle-label">Calculus with a symbolic particle label</a></li><li class="d2"><a href="#how-identities-are-decided">How identities are decided</a></li><li class="d2"><a href="#verifying-hψ--eψ-for-every-n">Verifying Hψ = Eψ for every N</a></li><li class="d2"><a href="#domain-and-soundness">Domain and soundness</a></li><li class="d2"><a href="#references">References</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#representation">Representation</a></li><li class="d2"><a href="#calculus-with-a-symbolic-particle-label">Calculus with a symbolic particle label</a></li><li class="d2"><a href="#how-identities-are-decided">How identities are decided</a></li><li class="d2"><a href="#verifying-hψ--eψ-for-every-n">Verifying Hψ = Eψ for every N</a></li><li class="d2"><a href="#domain-and-soundness">Domain and soundness</a></li><li class="d2"><a href="#antisymmetry-and-slater-determinants">Antisymmetry and Slater determinants</a></li><li class="d3"><a href="#exchange-symmetry-at-concrete-n">Exchange symmetry at concrete N</a></li><li class="d3"><a href="#for-every-n-structural-proofs">For every N: structural proofs</a></li><li class="d3"><a href="#slater-determinants">Slater determinants</a></li><li class="d3"><a href="#slaterjastrow">Slater–Jastrow</a></li><li class="d3"><a href="#float64-evaluation-for-vmc">Float64 evaluation for VMC</a></li><li class="d2"><a href="#references">References</a></li></ul>
   </div>
 </aside>
 </div>
