@@ -304,6 +304,40 @@ the same pipeline recovers
 arbitrary points. <code>Evaluator.jet_vjp(e, θ, points, seeds)</code> gives
 <code>Σ_p seeds_p · ∂(u, Δu, ∇u)_p/∂θ</code>, for example the gradient of a mean local
 energy.</p>
+<h3 id="for-every-particle-number-n"><a class="hanchor" href="#for-every-particle-number-n" aria-hidden="true" tabindex="-1">#</a>For every particle number N</h3>
+<p><code>fex.lift_many_body</code> takes results of one skeleton at several <code>N</code>, each
+from <code>finalize_many_body</code>, and proves the solution for <strong>every</strong> <code>N</code>.</p>
+<ol>
+<li><strong>Families.</strong> Each leaf weight and the energy becomes an exact family
+<code>(P(N) + σ√S(N))/N^k</code>. The family is found by exact interpolation and
+checked on more <code>N</code> than it has unknowns, so it is never just an
+interpolation of every point. It is a hypothesis until step 3.</li>
+<li><strong>Wave function.</strong> A <code>P[log]</code> leaf with weight <code>λ</code> becomes the Jastrow
+product <code>∏_{i&lt;j} r_ij^λ</code>. Every other pooled leaf becomes <code>exp(α Σ φ)</code>.</li>
+<li><strong>Proof.</strong> The wave function, the lifted potential and the energy family
+go to <code>alkahest.experimental.verify_many_body</code>, the symbolic-<code>N</code>
+pair-sum verifier (<a href="/docs/guide/many-body/">many-body systems</a>). Only a symbolic
+identity in <code>N</code> is reported as <code>exactly_verified</code>.</li>
+</ol>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> numpy </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> np</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> fex</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49">def</span><span style="--shiki-light:#6F42C1"> calogero</span><span style="--shiki-light:#24292E">(n):</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">    return</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">pair</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#24292E"> r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">results </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> []</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> n </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> range</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">7</span><span style="--shiki-light:#24292E">):</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    prob, tpl </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> calogero(n), fex.Template.many_body(</span><span style="--shiki-light:#032F62">"B(P,R2)"</span><span style="--shiki-light:#24292E">, n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    rng </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> np.random.default_rng(</span><span style="--shiki-light:#005CC5">100</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> n)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    pts </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.sample_particles(</span><span style="--shiki-light:#005CC5">300</span><span style="--shiki-light:#24292E">, n, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">min_distance</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">0.05</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    res </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.solve_many_body(tpl, prob, pts, </span><span style="--shiki-light:#E36209">epochs</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">30</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">batch</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">32</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    results.append((prob, fex.finalize_many_body(res, prob, </span><span style="--shiki-light:#E36209">template</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">tpl, </span><span style="--shiki-light:#E36209">points</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">pts)))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">lifted </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.lift_many_body(results)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">lifted[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">]     </span><span style="--shiki-light:#6A737D"># 'exactly_verified': Hψ = Eψ for every N</span></span>
+<span class="line"><span style="--shiki-light:#24292E">lifted[</span><span style="--shiki-light:#032F62">"energy"</span><span style="--shiki-light:#24292E">]     </span><span style="--shiki-light:#6A737D"># N^2 − N/2</span></span></code></pre></div><p>For <code>N</code> coupled oscillators the pair weight lifts to
+<code>(1 − √(N+1))/(2N)</code> and the energy to <code>3/2 + 3/2 (N−1)√(N+1)</code>. Both are
+proved for every <code>N</code> in the same way.</p>
 
   </article>
   <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/method-of-lines/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Method of lines: symbolic PDE to compiled ODE/DAE</span></a><a class="pager-next" href="/docs/guide/many-body/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Many-body systems: proofs for every N</span></a></nav>
@@ -314,7 +348,7 @@ energy.</p>
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#origin-and-credit">Origin and credit</a></li><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li><li class="d2"><a href="#many-body-leaves">Many-body leaves</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#origin-and-credit">Origin and credit</a></li><li class="d2"><a href="#the-pieces">The pieces</a></li><li class="d2"><a href="#fit-then-finalize">Fit, then finalize</a></li><li class="d2"><a href="#what-proved-means-here">What &quot;proved&quot; means here</a></li><li class="d2"><a href="#integro-differential-equations">Integro-differential equations</a></li><li class="d2"><a href="#many-body-leaves">Many-body leaves</a></li><li class="d3"><a href="#for-every-particle-number-n">For every particle number N</a></li></ul>
   </div>
 </aside>
 </div>
