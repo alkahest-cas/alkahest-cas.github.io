@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variational Monte Carlo for many-body FEX · alkahest docs</title>
+<meta name="description" content="The many-body leaves let FEX fit a ground state v = log ψ on collocation points with a deterministic residual loss, and fex.finalize_many_body proves a…">
+<meta property="og:title" content="Variational Monte Carlo for many-body FEX · alkahest docs">
+<meta property="og:description" content="The many-body leaves let FEX fit a ground state v = log ψ on collocation points with a deterministic residual loss, and fex.finalize_many_body proves a…">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6f6f6">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/docs/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/docs/assets/style.css?v=3.15.1">
+
+<script defer src="/docs/assets/app.js?v=3.15.1"></script>
+</head>
+<body data-base="/docs/" data-section="guide">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="/"><img src="/docs/assets/logo.svg" alt="" width="26" height="26"><span>alkahest</span></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+    <nav class="topnav" id="topnav" aria-label="Primary">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/playground/">Playground</a>
+      <a href="/agent/">Agent</a>
+      <a class="gh" href="https://github.com/alkahest-cas/alkahest" aria-label="alkahest on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<div class="subbar">
+  <button class="subbar-btn" type="button" data-drawer-open aria-controls="sidebar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v12" stroke="currentColor" stroke-width="1.5"/></svg><span>Guide</span></button>
+  <button class="subbar-btn" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span></button>
+</div>
+<div class="layout" id="top">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+  <div class="sidebar-top">
+    <button class="search-btn" type="button" data-search-open><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="kbd-hint">⌘K</kbd></button>
+    <div class="side-tabs" role="tablist">
+      <a href="/docs/" role="tab" data-tab="guide" class="selected" aria-selected="true">Guide</a>
+      <a href="/docs/api/" role="tab" data-tab="api" class="" aria-selected="false">API reference</a>
+    </div>
+  </div>
+  <div class="sidebar-scroll">
+    <nav class="side-nav" data-panel="guide"><div class="nav-group"><div class="nav-title">Get started</div><ul class="nav-list"><li><a href="/docs/guide/intro/">Introduction</a></li><li><a href="/docs/guide/quickstart/">Quickstart</a></li><li><a href="/docs/guide/getting-started/">Getting started</a></li><li><a href="/docs/api/">Python API reference</a></li></ul></div><div class="nav-group"><div class="nav-title">Core concepts</div><ul class="nav-list"><li><a href="/docs/guide/kernel/">Kernel design</a></li><li><a href="/docs/guide/representations/">Expression representations</a></li><li><a href="/docs/guide/parsing/">Parsing from strings</a></li></ul></div><div class="nav-group"><div class="nav-title">Simplification</div><ul class="nav-list"><li><a href="/docs/guide/simplification/">Simplification</a><ul class="nav-list nested"><li><a href="/docs/guide/rules/">Rule engine</a></li><li><a href="/docs/guide/egraph/">E-graph saturation</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Mathematics</div><ul class="nav-list"><li><a href="/docs/guide/calculus/">Calculus</a><ul class="nav-list nested"><li><a href="/docs/guide/asymptotics/">Asymptotics of sums</a></li></ul></li><li><a href="/docs/guide/transformations/">Transformations</a></li><li><a href="/docs/guide/probability/">Probability and information theory</a></li><li><a href="/docs/guide/vector-quaternion/">Vector calculus and quaternions</a></li><li><a href="/docs/guide/units/">Units and dimensional analysis</a></li><li><a href="/docs/guide/tensor/">Tensor calculus</a></li><li><a href="/docs/guide/controls/">Controls: LTI systems, Lyapunov and Riccati</a></li><li><a href="/docs/guide/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/guide/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/guide/specfun/">Bessel, Airy, zeta and polylogarithm functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Numerics and codegen</div><ul class="nav-list"><li><a href="/docs/guide/codegen/">Code generation</a><ul class="nav-list nested"><li><a href="/docs/guide/gpu/">GPU support (CUDA)</a></li></ul></li><li><a href="/docs/guide/ball-arithmetic/">Ball arithmetic</a><ul class="nav-list nested"><li><a href="/docs/guide/validated-bounds/">Rigorous global bounds</a></li></ul></li><li><a href="/docs/guide/ode-dae/">ODE and DAE modeling</a></li><li class="open"><a href="/docs/guide/pde/">Partial differential equations</a><ul class="nav-list nested"><li><a href="/docs/guide/green-functions/">Green's functions</a></li><li><a href="/docs/guide/pde-nonlinear/">Nonlinear PDEs: symmetries and conservation laws</a></li><li><a href="/docs/guide/numeric-pde/">Numerical PDE analysis: stencils, spectral matrices, von Neumann</a></li><li><a href="/docs/guide/method-of-lines/">Method of lines: symbolic PDE to compiled ODE/DAE</a></li><li><a href="/docs/guide/fex/">Finite Expression Method (FEX)</a></li><li><a href="/docs/guide/many-body/">Many-body systems: proofs for every N</a></li><li><a href="/docs/guide/vmc/" class="active" aria-current="page">Variational Monte Carlo</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Solving and optimisation</div><ul class="nav-list"><li><a href="/docs/guide/solving/">Polynomial system solving</a></li><li><a href="/docs/guide/positivity/">Positivity certificates (SOS)</a></li><li><a href="/docs/guide/linear-programming/">Exact linear and integer programming</a></li></ul></div><div class="nav-group"><div class="nav-title">Ecosystem</div><ul class="nav-list"><li><a href="/docs/guide/interop/">Interoperability</a></li><li><a href="/docs/guide/rl/">Reinforcement learning</a></li></ul></div><div class="nav-group"><div class="nav-title">Trust and verification</div><ul class="nav-list"><li><a href="/docs/guide/derivations/">Derivation logs</a></li><li><a href="/docs/guide/claim-graphs/">Claim graphs</a></li><li><a href="/docs/guide/lean-certs/">Lean certificates</a><ul class="nav-list nested"><li><a href="/docs/guide/certificate-coverage/">Certificate coverage</a></li><li><a href="/docs/guide/lean-kernel/">The reflective certificate kernel</a></li><li><a href="/docs/guide/lean-tactic/">The `alkahest_check` tactic</a></li></ul></li><li><a href="/docs/guide/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Agent loops</div><ul class="nav-list"><li><a href="/docs/guide/search-plumbing/">Autoresearch / agent loops</a><ul class="nav-list nested"><li><a href="/docs/guide/budgets/">Budgets, cancellation, and determinism</a></li><li><a href="/docs/guide/batch/">Batch and streaming evaluation</a></li><li><a href="/docs/guide/telescoping/">Creative telescoping (Zeilberger)</a></li><li><a href="/docs/guide/guessing/">Guessing recurrences</a></li><li><a href="/docs/guide/supercongruences/">Supercongruences: sequences modulo p^k</a></li><li><a href="/docs/guide/novelty/">Novelty filtering against OEIS</a></li><li><a href="/docs/guide/ansatz/">Ansatz families and conjecture generation</a></li><li><a href="/docs/guide/crosscheck/">Cross-CAS differential testing</a></li><li><a href="/docs/guide/smt/">SMT/SAT bridge</a></li><li><a href="/docs/guide/pari/">PARI/GP interop (optional)</a></li><li><a href="/docs/guide/logic/">Propositional logic, minimisation and BDDs</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Project</div><ul class="nav-list"><li><a href="/docs/guide/stability/">Stability policy</a></li></ul></div></nav>
+    <nav class="side-nav" data-panel="api" hidden><div class="nav-group"><div class="nav-title">Overview</div><ul class="nav-list"><li><a href="/docs/api/">Python API</a></li></ul></div><div class="nav-group"><div class="nav-title">Core</div><ul class="nav-list"><li><a href="/docs/api/core/">Core</a></li><li><a href="/docs/api/simplify/">Simplification</a></li><li><a href="/docs/api/diff/">Calculus</a></li><li><a href="/docs/api/poly/">Polynomial</a></li><li><a href="/docs/api/numerics/">Numerics and evaluation</a></li><li><a href="/docs/api/transform/">Transformation</a></li><li><a href="/docs/api/pari/">PARI/GP interop</a></li><li><a href="/docs/api/units/">Units</a></li><li><a href="/docs/api/tensor/">Tensor calculus</a></li><li><a href="/docs/api/controls/">Controls</a></li><li><a href="/docs/api/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/api/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/api/specfun/">Special functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Advanced</div><ul class="nav-list"><li><a href="/docs/api/matrix/">Matrix</a></li><li><a href="/docs/api/ode/">ODE and DAE</a></li><li><a href="/docs/api/solve/">Solver</a></li><li><a href="/docs/api/linprog/">Linear and integer programming</a></li><li><a href="/docs/api/logic/">Propositional logic</a></li><li><a href="/docs/api/codegen/">Code generation</a></li><li><a href="/docs/api/workload/">Search / workload</a></li><li><a href="/docs/api/autoresearch/">Autoresearch modules</a></li><li><a href="/docs/api/certificates/">Certificates</a></li><li><a href="/docs/api/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Submodules</div><ul class="nav-list"><li><a href="/docs/api/mod-ansatz/">alkahest.ansatz</a></li><li><a href="/docs/api/mod-controls/">alkahest.controls</a></li><li><a href="/docs/api/mod-crosscheck/">alkahest.crosscheck</a></li><li><a href="/docs/api/mod-lattice/">alkahest.lattice</a></li><li><a href="/docs/api/mod-number-theory/">alkahest.number_theory</a></li><li><a href="/docs/api/mod-pari/">alkahest.pari</a></li><li><a href="/docs/api/mod-research/">alkahest.research</a></li><li><a href="/docs/api/mod-smt/">alkahest.smt</a></li><li><a href="/docs/api/mod-units/">alkahest.units</a></li></ul></div><div class="nav-group"><div class="nav-title">More</div><ul class="nav-list"><li><a href="/docs/api/plotting/">Plotting, printing and parsing</a></li><li><a href="/docs/api/more/">Everything else</a></li></ul></div><div class="nav-group"><div class="nav-title">Elsewhere</div><ul class="nav-list"><li><a href="/docs/guide/errors/">Error codes</a></li><li><a href="https://docs.rs/alkahest-cas" rel="noopener">Rust API on docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a></li></ul></div></nav>
+  </div>
+  <div class="sidebar-foot">
+    <a class="side-foot-link" href="https://pypi.org/project/alkahest/" rel="noopener">PyPI<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+    <a class="side-foot-link" href="https://docs.rs/alkahest-cas" rel="noopener">docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+  </div>
+</aside>
+<div class="scrim" data-drawer-close></div>
+<main class="main" id="content">
+  <article class="doc">
+    <h1>Variational Monte Carlo for many-body FEX</h1>
+    <blockquote><p><strong>Experimental.</strong> Part of <code>alkahest.fex</code>; names and signatures may change
+between minor versions. Requires NumPy.</p>
+</blockquote>
+<p>The <a href="/docs/guide/fex/#many-body-leaves">many-body leaves</a> let FEX fit a ground state
+<code>v = log ψ</code> on collocation points with a deterministic residual loss, and
+<code>fex.finalize_many_body</code> proves a closed form exactly. This page adds the
+Monte Carlo side: sampling <code>|ψ|²</code>, local energies, the energy and variance
+losses with their gradient estimators, stochastic reconfiguration,
+autocorrelation-aware error bars, and the Kato cusp conditions — as exact
+symbolic checks, as built-in constraints (cusp-fixed Jastrow factors) and as
+penalties.</p>
+<p><strong>Every number on this page that comes from sampling is statistical.</strong> A VMC
+estimate is a mean local energy with a one-sigma error bar, and it carries
+<code>status = &quot;statistical&quot;</code>. It never certifies anything: an exact solution is
+proved by <code>fex.finalize_many_body</code> (a symbolic zero test of <code>Hψ − Eψ</code> at the
+fitted <code>N</code>, or the symbolic-<code>N</code> lift), and rigorous energy bounds come from the
+validated Rayleigh-quotient module. A zero sample variance of <code>E_L</code> is strong
+evidence that <code>ψ</code> is an eigenfunction, not a proof.
+Proofs for every particle number <code>N</code> are on the
+<a href="/docs/guide/many-body/">many-body page</a>.</p>
+<h2 id="trial-wavefunctions"><a class="hanchor" href="#trial-wavefunctions" aria-hidden="true" tabindex="-1">#</a>Trial wavefunctions</h2>
+<p>A trial wavefunction is handled through <code>v = log|ψ|</code>: its value, <code>∇v</code>, <code>Δv</code>,
+the log-derivatives <code>O_k = ∂v/∂θ_k</code>, and a vector–Jacobian product of the jet
+in <code>θ</code> (the hook the variance gradient needs).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Class</th>
+<th><code>ψ</code></th>
+<th>Parameters</th>
+</tr>
+</thead><tbody><tr>
+<td><code>FexAnsatz(template, e, θ, problem)</code></td>
+<td>a FEX candidate: <code>v</code> itself for the log form of <code>Problem.many_body</code>, `log</td>
+<td>u</td>
+</tr>
+<tr>
+<td><code>PadeJastrow(N, D, b=, spins=)</code></td>
+<td><code>exp(Σ_{i&lt;j} a_ij r_ij/(1 + b r_ij))</code>, <code>a_ij</code> fixed by the Kato cusp</td>
+<td><code>log b</code> (and the amplitudes with <code>cusp=False</code>)</td>
+</tr>
+<tr>
+<td><code>FixedFactor(fn, N, D)</code> / <code>FixedFactor.from_slater_jastrow(ev)</code></td>
+<td>a parameter-free factor, e.g. a Slater determinant from a compiled Slater–Jastrow evaluator</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>a * b</code>, <code>ProductAnsatz([...])</code></td>
+<td>the product (<code>v</code> adds)</td>
+<td>concatenated</td>
+</tr>
+</tbody></table></div>
+<p>A FEX candidate is evaluated by the same fused exact-jet evaluator that scores
+candidates in a search (<code>Evaluator.jets</code>, <code>value_jacobian</code>, <code>jet_vjp</code>), in
+parallel over walkers; nothing is recompiled when the parameters change.</p>
+<h2 id="sampling-and-the-local-energy"><a class="hanchor" href="#sampling-and-the-local-energy" aria-hidden="true" tabindex="-1">#</a>Sampling and the local energy</h2>
+<p><code>Sampler</code> moves a batch of walkers with all-particle Metropolis–Hastings
+(<code>method=&quot;metropolis&quot;</code>) or drift–diffusion Langevin moves
+(<code>method=&quot;langevin&quot;</code>: the drift is the quantum force <code>∇ log|ψ|²/2</code>, capped
+per particle as in Umrigar, Nightingale &amp; Runge (1993), with the
+Metropolis–Hastings correction, so <code>|ψ|²</code> is sampled exactly). The step
+adapts during burn-in towards a target acceptance and is then frozen, so
+detailed balance holds while samples are recorded. A proposal where
+<code>log|ψ|²</code> is not finite is rejected. The local energy is
+<code>E_L = Hψ/ψ = −½(Δv + |∇v|²) + V</code>.</p>
+<p><code>vmc_energy</code> runs burn-in and a recorded chain and returns a <code>VMCEstimate</code>:
+the mean of <code>E_L</code>, its error bar from a blocking analysis of the
+walker-averaged series (Flyvbjerg &amp; Petersen 1989, with the automatic block
+choice of Lee, Booth, Thom &amp; Alavi 2011), the integrated autocorrelation
+time, the variance of <code>E_L</code> with its own error bar, the acceptance and the
+largest deviation <code>|E_L − Ē|</code> seen.</p>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> numpy </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> np</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> fex</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">rng </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> np.random.default_rng(</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Calogero–Moser, N = 4, λ = 2, ω = 1: E0 = N/2 + λN(N−1)/2 = 14 (Calogero 1971)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">prob </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">pair</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#24292E"> r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">tpl </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Template.many_body(</span><span style="--shiki-light:#032F62">"B(P,R2)"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">)                   </span><span style="--shiki-light:#6A737D"># P[log] + R2[id]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">exact </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.FexAnsatz(tpl, [</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">], [</span><span style="--shiki-light:#005CC5">2.0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0.0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">0.5</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0.0</span><span style="--shiki-light:#24292E">], prob)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">est </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.vmc_energy(exact, prob, </span><span style="--shiki-light:#E36209">walkers</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">128</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">steps</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">50</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">round</span><span style="--shiki-light:#24292E">(est.energy, </span><span style="--shiki-light:#005CC5">9</span><span style="--shiki-light:#24292E">), est.variance </span><span style="--shiki-light:#D73A49">&#x3C;</span><span style="--shiki-light:#005CC5"> 1e-20</span><span style="--shiki-light:#24292E">, est.status)  </span><span style="--shiki-light:#6A737D"># 14.0 True statistical</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># A Gaussian trial for the 3-D oscillator: &#x3C;E> = N·D·(a/2 + 1/(8a))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">osc </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">trial </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.FexAnsatz(fex.Template.many_body(</span><span style="--shiki-light:#032F62">"R2"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">), [</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">], [</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">0.35</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0.0</span><span style="--shiki-light:#24292E">], osc)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">est </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.vmc_energy(trial, osc, </span><span style="--shiki-light:#E36209">walkers</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">256</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">steps</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">100</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">method</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"langevin"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(est)  </span><span style="--shiki-light:#6A737D"># E = 3.21… ± 0.00… (statistical, 1σ; …)</span></span></code></pre></div><h2 id="losses-gradients-and-optimisers"><a class="hanchor" href="#losses-gradients-and-optimisers" aria-hidden="true" tabindex="-1">#</a>Losses, gradients and optimisers</h2>
+<p><code>vmc_optimize(ansatz, problem, loss=..., optimizer=...)</code> alternates sampling
+(the walkers are kept between iterations and re-equilibrated briefly) with a
+parameter step. The losses and their standard low-variance estimators are</p>
+<ul>
+<li><strong>energy</strong> <code>⟨E_L⟩</code>: <code>∂θ⟨E⟩ = 2⟨(E_L − Ē)(O − Ō)⟩</code> (the <code>⟨∂θ E_L⟩</code> term
+vanishes in expectation because <code>H</code> is Hermitian);</li>
+<li><strong>variance</strong> <code>Var(E_L)</code> (Umrigar, Wilson &amp; Wilkins 1988):
+<code>2⟨(E_L − Ē)∂θE_L⟩ + 2⟨((E_L − Ē)² − σ²)(O − Ō)⟩</code>, the first term through
+the evaluator&#39;s vector–Jacobian product;</li>
+<li>any mixture <code>(1 − w)E + w Var</code> (<code>loss=w</code>).</li>
+</ul>
+<p>The optimisers are stochastic reconfiguration (<code>optimizer=&quot;sr&quot;</code>, the default:
+<code>δθ = −η (S + ε diag S + ε)⁻¹ g</code> with <code>S = ⟨(O − Ō)(O − Ō)ᵀ⟩</code>, the natural
+gradient in the wavefunction&#39;s metric; Sorella 1998, 2001), Adam and plain
+SGD. <code>vmc_fit(template, problem, e, θ, factors=[...])</code> does the same for one
+FEX skeleton, optionally times extra factors, and returns the candidate&#39;s
+<code>e</code> and full <code>θ</code> for <code>finalize_many_body</code>.</p>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D"># Moshinsky's two coupled oscillators (k = 4): E0 = 3/2 (1 + √(1 + 2k)) = 6</span></span>
+<span class="line"><span style="--shiki-light:#24292E">mosh </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">pair</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">start </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.FexAnsatz(fex.Template.many_body(</span><span style="--shiki-light:#032F62">"B(R2,P2)"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">), [</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">],</span></span>
+<span class="line"><span style="--shiki-light:#24292E">                      [</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">0.3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0.0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5">0.8</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0.0</span><span style="--shiki-light:#24292E">], mosh)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">fit </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.vmc_optimize(start, mosh, </span><span style="--shiki-light:#E36209">iterations</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">30</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">walkers</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">256</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">steps</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">8</span><span style="--shiki-light:#24292E">,</span></span>
+<span class="line"><span style="--shiki-light:#E36209">                       final_steps</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">40</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(fit.estimate)                      </span><span style="--shiki-light:#6A737D"># E = 6.000000 ± 0.000000 …: the exact ψ</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(np.round(fit.ansatz.full_theta, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">))  </span><span style="--shiki-light:#6A737D"># [-0.5  0.  -0.5  0. ]</span></span></code></pre></div><h2 id="searching-with-vmc"><a class="hanchor" href="#searching-with-vmc" aria-hidden="true" tabindex="-1">#</a>Searching with VMC</h2>
+<p><code>Problem.many_body(..., loss=&quot;vmc&quot;)</code> turns <code>fex.solve_many_body</code> into
+<code>fex.vmc_search</code>: every canonical skeleton of the template is fitted to the
+centred log-form loss (the variance of <code>E_L</code>) with Levenberg–Marquardt; the
+best are scored by a VMC energy run; the collocation points are then redrawn
+from <code>|ψ|²</code> of the best candidate and the fit is repeated (the fixed-sample
+variance minimisation of Umrigar, Wilson &amp; Wilkins, resampled every round).
+Candidates are ranked by VMC energy — the variational principle — and,
+within two combined error bars, by the variance of <code>E_L</code> (the zero-variance
+principle). Exact solutions of the log-form equation that are not bound
+states (growing at infinity or singular at a coalescence, e.g. Calogero&#39;s
+<code>λ → 1 − λ</code> branch) are refitted from sign-flipped starts or dropped before
+scoring, since their <code>|ψ|²</code> is not a density. The winner goes to
+<code>finalize_many_body</code> unchanged.</p>
+<!-- doc-check: needs numpy -->
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">cm </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Problem.many_body(</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">one_body</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">pair</span><span style="--shiki-light:#D73A49">=lambda</span><span style="--shiki-light:#24292E"> r: </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#24292E"> r</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">,</span></span>
+<span class="line"><span style="--shiki-light:#E36209">                           loss</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"vmc"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">tpl3 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.Template.many_body(</span><span style="--shiki-light:#032F62">"B(P,R2)"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">res </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.solve_many_body(tpl3, cm, </span><span style="--shiki-light:#E36209">rounds</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">walkers</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">128</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">steps</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">30</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">rng</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">rng)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(tpl3.describe(res.e), res.vmc)       </span><span style="--shiki-light:#6A737D"># (P[log] + R2[id]) E = 7.5 ± 0 …</span></span>
+<span class="line"><span style="--shiki-light:#24292E">fin </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> fex.finalize_many_body(res, cm)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(fin[</span><span style="--shiki-light:#032F62">"energy"</span><span style="--shiki-light:#24292E">], fin[</span><span style="--shiki-light:#032F62">"verification"</span><span style="--shiki-light:#24292E">][</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])  </span><span style="--shiki-light:#6A737D"># 15/2 exactly_verified</span></span></code></pre></div><h2 id="kato-cusp-conditions"><a class="hanchor" href="#kato-cusp-conditions" aria-hidden="true" tabindex="-1">#</a>Kato cusp conditions</h2>
+<p>Where two charged particles meet, <code>ψ</code> has a cusp: after a spherical average
+about the coalescence, <code>∂_r⟨ψ⟩ = c ψ</code> at <code>r = 0</code>. With
+<code>H = −Σ∇²/(2m) + Σ q_i q_j/r_ij</code> in <code>D ≥ 2</code> dimensions,
+<code>c = 2μ q₁q₂/(2l + D − 1)</code> (<code>μ</code> the reduced mass; <code>l = 0</code> where <code>ψ</code> does not
+vanish at the coalescence, <code>l = 1</code> at the node of an equal-spin pair):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Coalescence</th>
+<th><code>D = 3</code></th>
+<th><code>D = 2</code></th>
+<th>general <code>D</code></th>
+</tr>
+</thead><tbody><tr>
+<td>electron–nucleus (charge <code>Z</code>)</td>
+<td><code>−Z</code></td>
+<td><code>−2Z</code></td>
+<td><code>−2Z/(D − 1)</code></td>
+</tr>
+<tr>
+<td>electron–electron, opposite spins</td>
+<td><code>½</code></td>
+<td><code>1</code></td>
+<td><code>1/(D − 1)</code></td>
+</tr>
+<tr>
+<td>electron–electron, equal spins</td>
+<td><code>¼</code></td>
+<td><code>⅓</code></td>
+<td><code>1/(D + 1)</code></td>
+</tr>
+</tbody></table></div>
+<p>Sources: Kato (1957) for <code>D = 3</code>, <code>l = 0</code>; Pack &amp; Byers Brown (1966) for the
+equal-spin <code>¼</code>; Pan &amp; Sahni (2003, eq. 11) for <code>D ≥ 2</code>. <code>cusp_coefficient</code>
+returns these (exact rationals); the test-suite also checks, symbolically, that
+each one cancels the <code>1/r</code> term of the pair&#39;s radial equation. Without the
+cusp, <code>E_L</code> diverges like <code>1/r</code> at the coalescence: a measure-zero set the
+sampler never hits, but it makes the variance of <code>E_L</code> large (and, for the
+energy estimator, heavy-tailed).</p>
+<p><strong>As exact checks.</strong> <code>cusp_conditions(v, coords, (N, D), nuclei=[(pos, Z)], spins=...)</code> places each pair at <code>c ± (r/2)n</code> (the centre and all other
+particles stay symbolic, <code>r &gt; 0</code>) or each particle at <code>pos + r n</code>, and takes
+<code>lim_{r→0⁺} ∂_r v</code> symbolically along two axes and their opposites (the
+average over <code>±n</code> is the spherical average of the smooth part). <code>satisfied</code>
+is an exact identity for every position of the other particles;
+<code>violated</code> comes with the exact limit found.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> ak</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">pool </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.ExprPool()</span></span>
+<span class="line"><span style="--shiki-light:#24292E">x </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> [pool.symbol(</span><span style="--shiki-light:#D73A49">f</span><span style="--shiki-light:#032F62">"x</span><span style="--shiki-light:#005CC5">{</span><span style="--shiki-light:#24292E">i</span><span style="--shiki-light:#005CC5">}</span><span style="--shiki-light:#032F62">"</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> i </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#005CC5"> range</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">6</span><span style="--shiki-light:#24292E">)]</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r1 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.sqrt(x[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r2 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.sqrt(x[</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">5</span><span style="--shiki-light:#24292E">]</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r12 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.sqrt((x[</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">] </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">])</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> (x[</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">] </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">])</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> (x[</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">] </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> x[</span><span style="--shiki-light:#005CC5">5</span><span style="--shiki-light:#24292E">])</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">v </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> (r1 </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> r2) </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> r12 </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> r12 </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 4</span><span style="--shiki-light:#24292E">))                  </span><span style="--shiki-light:#6A737D"># Z = 2 Slater–Jastrow</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> rec </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> fex.cusp_conditions(v, x, (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#E36209">nuclei</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">[((</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)]):</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">    print</span><span style="--shiki-light:#24292E">(rec[</span><span style="--shiki-light:#032F62">"kind"</span><span style="--shiki-light:#24292E">], rec[</span><span style="--shiki-light:#032F62">"particles"</span><span style="--shiki-light:#24292E">], rec[</span><span style="--shiki-light:#032F62">"actual"</span><span style="--shiki-light:#24292E">], rec[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># pair (0, 1) 1/2 satisfied / nucleus (0,) -2 satisfied / nucleus (1,) -2 satisfied</span></span>
+<span class="line"><span style="--shiki-light:#24292E">hyd </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#24292E">pool.rational(</span><span style="--shiki-light:#005CC5">27</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">16</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (r1 </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> r2)                         </span><span style="--shiki-light:#6A737D"># screened hydrogenic</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">([r[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">] </span><span style="--shiki-light:#D73A49">for</span><span style="--shiki-light:#24292E"> r </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> fex.cusp_conditions(hyd, x, (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#E36209">nuclei</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">[((</span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)])])</span></span>
+<span class="line"><span style="--shiki-light:#6A737D"># ['violated', 'violated', 'violated']</span></span></code></pre></div><p><strong>As constraints.</strong> <code>PadeJastrow</code> fixes each pair amplitude to the cusp
+coefficient of the pair (from <code>spins</code>), so the electron–electron cusps hold
+exactly for every <code>b</code>. For a free FEX candidate, <code>vmc_optimize(..., cusps=[(&quot;nucleus&quot;, m, pos, c), (&quot;pair&quot;, i, j, c)], cusp_weight=w)</code> adds the
+penalty <code>w Σ (∂_r v − c)²</code>, the directional derivative taken at distance
+<code>cusp_h</code> from the coalescence on the walkers&#39; configurations.</p>
+<h2 id="validation"><a class="hanchor" href="#validation" aria-hidden="true" tabindex="-1">#</a>Validation</h2>
+<p>Helium and Hooke&#39;s atom have Coulomb cusps; Calogero–Moser and the coupled
+oscillators are smooth bosonic warm-ups. Measured with
+<code>benchmarks/fex/bench_vmc.py validate</code> (2 000 walkers × 500 recorded
+configurations per estimate, three moves apart, after 300 burn-in moves):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>System</th>
+<th>Trial</th>
+<th>Exact or reference</th>
+<th>VMC energy (statistical, 1σ)</th>
+<th>Var <code>E_L</code></th>
+</tr>
+</thead><tbody><tr>
+<td>Calogero–Moser, <code>N = 4</code>, <code>λ = 2</code> (1D)</td>
+<td>exact <code>ψ</code></td>
+<td><code>14</code> (exact)</td>
+<td><code>14.000000 ± 0</code></td>
+<td><code>4·10⁻³⁰</code></td>
+</tr>
+<tr>
+<td>Calogero–Moser, <code>N = 8</code></td>
+<td>exact <code>ψ</code></td>
+<td><code>60</code> (exact)</td>
+<td><code>60.000000 ± 0</code></td>
+<td><code>1·10⁻²⁸</code></td>
+</tr>
+<tr>
+<td>Calogero–Moser, <code>N = 4</code></td>
+<td>found by <code>loss=&quot;vmc&quot;</code> search (2.1 s)</td>
+<td><code>14</code></td>
+<td><code>14.000000 ± 0</code>; <code>finalize_many_body</code>: <code>exactly_verified</code>, <code>E = 14</code></td>
+<td><code>5·10⁻³⁰</code></td>
+</tr>
+<tr>
+<td>Moshinsky, <code>N = 2</code>, <code>k = 4</code> (3D)</td>
+<td><code>B(R2,P2)</code>, SR from a perturbed start</td>
+<td><code>6</code> (exact)</td>
+<td><code>6.000000 ± 0</code>, weights <code>−½, −½</code> (exact)</td>
+<td><code>1·10⁻²⁷</code></td>
+</tr>
+<tr>
+<td>coupled oscillators, <code>N = 8</code>, <code>k = 1</code></td>
+<td>same</td>
+<td><code>33</code> (exact)</td>
+<td><code>33.000000 ± 0</code>, weights <code>−½, −⅛</code> (exact)</td>
+<td><code>2·10⁻²⁷</code></td>
+</tr>
+<tr>
+<td>Hooke&#39;s atom, <code>k = ¼</code></td>
+<td>found by <code>loss=&quot;vmc&quot;</code> search over <code>B(U(P),R2)</code> (2.6 s)</td>
+<td><code>2</code> (exact)</td>
+<td><code>2.000000 ± 0</code></td>
+<td><code>2·10⁻³²</code></td>
+</tr>
+<tr>
+<td>Hooke&#39;s atom</td>
+<td>Gaussian × cusp-fixed Padé–Jastrow, SR</td>
+<td><code>2</code></td>
+<td><code>2.000102 ± 0.000037</code></td>
+<td><code>1.5·10⁻⁴</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td><code>e^{−27/16 (r₁+r₂)}</code> (cusps violated)</td>
+<td><code>−2.84765625</code> (exact for this trial)</td>
+<td><code>−2.8462 ± 0.0021</code></td>
+<td><code>0.87</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td><code>e^{−2(r₁+r₂)}</code> (e–n cusp only)</td>
+<td><code>−2.75</code> (exact for this trial)</td>
+<td><code>−2.7497 ± 0.0013</code></td>
+<td><code>1.07</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td><code>e^{−2(r₁+r₂)}</code> × Padé, both cusps exact, <code>b</code> by SR</td>
+<td><code>−2.903724…</code> (reference)</td>
+<td><code>−2.87910 ± 0.00072</code></td>
+<td><code>0.114</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td>same <code>b</code>, e–e amplitude <code>¼</code> instead of <code>½</code></td>
+<td><code>−2.903724…</code></td>
+<td><code>−2.8516 ± 0.0013</code></td>
+<td><code>0.198</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td><code>e^{−27/16 (r₁+r₂)}</code> × Padé (e–n cusp violated)</td>
+<td><code>−2.903724…</code></td>
+<td><code>−2.8362 ± 0.0012</code></td>
+<td><code>0.455</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td><code>e^{−α(r₁+r₂)}</code> × Padé, <code>α = 1.843</code>, <code>b = 0.355</code> by SR</td>
+<td><code>−2.903724…</code></td>
+<td><code>−2.89138 ± 0.00043</code></td>
+<td><code>0.134</code></td>
+</tr>
+<tr>
+<td>helium</td>
+<td>FEX <code>R[id] + log(P[id])</code> = <code>e^{−α(r₁+r₂)}(1 + c r₁₂)</code>, <code>α = 1.847</code>, <code>c = 0.352</code></td>
+<td><code>−2.903724…</code></td>
+<td><code>−2.89128 ± 0.00082</code></td>
+<td><code>0.130</code></td>
+</tr>
+</tbody></table></div>
+<p>The reference is the nonrelativistic ground state <code>−2.903724377034…</code> Eh of
+Nakashima &amp; Nakatsuji (J. Chem. Phys. 127, 224104 (2007)). The exact rows
+are closed forms (Calogero 1971; Moshinsky 1968 and its <code>N</code>-particle normal
+modes; Hooke&#39;s atom at <code>k = ¼</code>: Kais, Herschbach &amp; Levine 1989, Taut 1993,
+<code>ψ = (1 + r₁₂/2) e^{−(r₁² + r₂²)/4}</code>). The search recovers Hooke&#39;s closed
+form exactly, <code>log(1 + r₁₂/2) − (r₁² + r₂²)/4</code>, and <code>cusp_conditions</code> proves
+its electron–electron cusp; <code>finalize_many_body</code>&#39;s grouped zero test of the
+log-form residual leaves that one <code>unverified</code> (a rational function of the
+square root <code>r₁₂</code> that the grouping does not reduce), so for Hooke&#39;s atom the
+exact energy <code>2</code> is the literature&#39;s, confirmed — statistically — by the
+zero variance.</p>
+<p><strong>The cusps and the variance.</strong> Without the electron–electron cusp the
+local energy has a <code>1/r₁₂</code> spike: on samples with <code>r₁₂ &lt; 0.1</code> the variance of
+<code>E_L</code> is <code>48.7</code> for <code>e^{−2(r₁+r₂)}</code>, <code>13.9</code> with the wrong amplitude <code>¼</code>, and
+<code>0.027</code> with the exact <code>½</code>; without the electron–nucleus cusp the same happens
+at <code>r_m &lt; 0.05</code> (<code>20.7</code> at <code>α = 27/16</code>, <code>0.23</code> at <code>α = 2</code> with the Padé factor).
+The largest deviation <code>|E_L − Ē|</code> seen drops from about <code>100</code> to <code>0.96</code> when
+both cusps hold. The lowest energies here come from relaxing <code>α</code> below <code>Z</code>
+(the energy gains more from the orbital than it loses from the
+electron–nucleus spike): a one-body template richer than <code>α r</code> is what can
+have both.</p>
+<h2 id="throughput"><a class="hanchor" href="#throughput" aria-hidden="true" tabindex="-1">#</a>Throughput</h2>
+<p>Measured with <code>benchmarks/fex/bench_vmc.py throughput</code> on a shared 32-core
+x86-64 machine (other jobs running; NumPy and the Rust evaluator, no GPU).
+<em>Walker moves</em> is all-particle Metropolis moves per second with 1 024 walkers
+(each move evaluates <code>v, ∇v, Δv</code> at the proposal). An <em>SR step</em> is one
+iteration of <code>vmc_optimize</code>: 512 walkers × 10 recorded configurations (2 moves
+apart) plus re-equilibration, local energies, <code>O</code>, the gradient and the SR
+solve. In parentheses: the same before this change, when <code>Evaluator.jets</code>
+at arbitrary points ran serially and tabulated every operator of the
+many-body leaves&#39; table rather than the candidate&#39;s own.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>System</th>
+<th><code>N</code></th>
+<th>walker moves / s</th>
+<th>SR step</th>
+</tr>
+</thead><tbody><tr>
+<td>Calogero–Moser, 1D</td>
+<td>2</td>
+<td>1.55 M (0.84 M)</td>
+<td>19 ms (32 ms)</td>
+</tr>
+<tr>
+<td>Calogero–Moser, 1D</td>
+<td>4</td>
+<td>1.61 M (0.82 M)</td>
+<td>19 ms (44 ms)</td>
+</tr>
+<tr>
+<td>Calogero–Moser, 1D</td>
+<td>8</td>
+<td>1.13 M (0.60 M)</td>
+<td>26 ms (69 ms)</td>
+</tr>
+<tr>
+<td>Calogero–Moser, 1D</td>
+<td>16</td>
+<td>0.71 M (0.27 M)</td>
+<td>48 ms (129 ms)</td>
+</tr>
+<tr>
+<td>Calogero–Moser, 1D</td>
+<td>32</td>
+<td>0.36 M (0.10 M)</td>
+<td>109 ms (339 ms)</td>
+</tr>
+<tr>
+<td>coupled oscillators, 3D</td>
+<td>2</td>
+<td>1.44 M (0.91 M)</td>
+<td>19 ms (35 ms)</td>
+</tr>
+<tr>
+<td>coupled oscillators, 3D</td>
+<td>4</td>
+<td>1.08 M (0.77 M)</td>
+<td>24 ms (46 ms)</td>
+</tr>
+<tr>
+<td>coupled oscillators, 3D</td>
+<td>8</td>
+<td>0.90 M (0.53 M)</td>
+<td>30 ms (86 ms)</td>
+</tr>
+<tr>
+<td>coupled oscillators, 3D</td>
+<td>16</td>
+<td>0.48 M (0.20 M)</td>
+<td>64 ms (162 ms)</td>
+</tr>
+<tr>
+<td>coupled oscillators, 3D</td>
+<td>32</td>
+<td>0.25 M (0.05 M)</td>
+<td>134 ms (416 ms)</td>
+</tr>
+</tbody></table></div>
+<p>The cost per move grows like the number of pairs, <code>N(N−1)/2</code>, once <code>N</code> is
+large. Fermions go through <code>FixedFactor.from_slater_jastrow</code> and add the
+Slater–Jastrow evaluator&#39;s own cost per point (<code>O(N³)</code>). The torch evaluator
+is not used by the samplers.</p>
+<h2 id="credits"><a class="hanchor" href="#credits" aria-hidden="true" tabindex="-1">#</a>Credits</h2>
+<p>Variational Monte Carlo goes back to McMillan (Phys. Rev. 138, A442 (1965))
+and Ceperley, Chester &amp; Kalos (Phys. Rev. B 16, 3081 (1977)); the Metropolis
+algorithm to Metropolis, Rosenbluth, Rosenbluth, Teller &amp; Teller (1953); the
+drift–diffusion move to Reynolds, Ceperley, Alder &amp; Lester (J. Chem. Phys.
+77, 5593 (1982)) with the drift cap of Umrigar, Nightingale &amp; Runge (J. Chem.
+Phys. 99, 2865 (1993)); variance minimisation to Umrigar, Wilson &amp; Wilkins
+(Phys. Rev. Lett. 60, 1719 (1988)); stochastic reconfiguration to Sorella
+(Phys. Rev. Lett. 80, 4558 (1998); Phys. Rev. B 64, 024512 (2001)); the
+blocking analysis to Flyvbjerg &amp; Petersen (J. Chem. Phys. 91, 461 (1989)) and
+Lee, Booth, Thom &amp; Alavi (Phys. Rev. E 83, 066706 (2011)); the cusp conditions
+to Kato (Commun. Pure Appl. Math. 10, 151 (1957)), Pack &amp; Byers Brown (J.
+Chem. Phys. 45, 556 (1966)) and Pan &amp; Sahni (J. Chem. Phys. 119, 7083
+(2003)). The reviews of Foulkes, Mitas, Needs &amp; Rajagopal (Rev. Mod. Phys. 73,
+33 (2001)) and Becca &amp; Sorella (<em>Quantum Monte Carlo Approaches for
+Correlated Systems</em>, CUP 2017) cover all of it. The Finite Expression Method
+is Liang &amp; Yang&#39;s (see the <a href="/docs/guide/fex/#origin-and-credit">FEX guide</a>).</p>
+
+  </article>
+  <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/many-body/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Many-body systems: proofs for every N</span></a><a class="pager-next" href="/docs/guide/solving/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Polynomial system solving</span></a></nav>
+  <footer class="doc-foot">
+    <a class="foot-gh" href="https://github.com/alkahest-cas/alkahest/edit/main/docs/mdbook/src/vmc.md" rel="noopener" aria-label="View source on GitHub" title="View source on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <span class="foot-meta">alkahest 3.15.1</span>
+  </footer>
+</main>
+<aside class="toc" aria-label="On this page">
+  <div class="toc-inner">
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#trial-wavefunctions">Trial wavefunctions</a></li><li class="d2"><a href="#sampling-and-the-local-energy">Sampling and the local energy</a></li><li class="d2"><a href="#losses-gradients-and-optimisers">Losses, gradients and optimisers</a></li><li class="d2"><a href="#searching-with-vmc">Searching with VMC</a></li><li class="d2"><a href="#kato-cusp-conditions">Kato cusp conditions</a></li><li class="d2"><a href="#validation">Validation</a></li><li class="d2"><a href="#throughput">Throughput</a></li><li class="d2"><a href="#credits">Credits</a></li></ul>
+  </div>
+</aside>
+</div>
+<a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></a>
+<div class="search" id="search" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="search-input" type="search" placeholder="Search guides and API" autocomplete="off" spellcheck="false" aria-label="Search"><button type="button" class="search-close" data-search-close aria-label="Close search"><kbd class="hide-sm">Esc</kbd><span class="show-sm">Cancel</span></button></div>
+    <ul class="search-results" id="search-results" role="listbox"></ul>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span></div>
+  </div>
+</div>
+</body>
+</html>
