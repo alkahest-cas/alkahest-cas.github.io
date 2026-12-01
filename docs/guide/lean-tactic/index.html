@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The alkahest_check tactic · alkahest docs</title>
+<meta name="description" content="alkahest_check brings the reflective kernel to goals you write yourself in Lean. It reifies the goal into the kernel's AExpr fragment, collects the…">
+<meta property="og:title" content="The alkahest_check tactic · alkahest docs">
+<meta property="og:description" content="alkahest_check brings the reflective kernel to goals you write yourself in Lean. It reifies the goal into the kernel's AExpr fragment, collects the…">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6f6f6">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/docs/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/docs/assets/style.css?v=3.15.1">
+
+<script defer src="/docs/assets/app.js?v=3.15.1"></script>
+</head>
+<body data-base="/docs/" data-section="guide">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="/"><img src="/docs/assets/logo.svg" alt="" width="26" height="26"><span>alkahest</span></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+    <nav class="topnav" id="topnav" aria-label="Primary">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/playground/">Playground</a>
+      <a href="/agent/">Agent</a>
+      <a class="gh" href="https://github.com/alkahest-cas/alkahest" aria-label="alkahest on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<div class="subbar">
+  <button class="subbar-btn" type="button" data-drawer-open aria-controls="sidebar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v12" stroke="currentColor" stroke-width="1.5"/></svg><span>Guide</span></button>
+  <button class="subbar-btn" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span></button>
+</div>
+<div class="layout" id="top">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+  <div class="sidebar-top">
+    <button class="search-btn" type="button" data-search-open><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="kbd-hint">⌘K</kbd></button>
+    <div class="side-tabs" role="tablist">
+      <a href="/docs/" role="tab" data-tab="guide" class="selected" aria-selected="true">Guide</a>
+      <a href="/docs/api/" role="tab" data-tab="api" class="" aria-selected="false">API reference</a>
+    </div>
+  </div>
+  <div class="sidebar-scroll">
+    <nav class="side-nav" data-panel="guide"><div class="nav-group"><div class="nav-title">Get started</div><ul class="nav-list"><li><a href="/docs/guide/intro/">Introduction</a></li><li><a href="/docs/guide/quickstart/">Quickstart</a></li><li><a href="/docs/guide/getting-started/">Getting started</a></li><li><a href="/docs/api/">Python API reference</a></li></ul></div><div class="nav-group"><div class="nav-title">Core concepts</div><ul class="nav-list"><li><a href="/docs/guide/kernel/">Kernel design</a></li><li><a href="/docs/guide/representations/">Expression representations</a></li><li><a href="/docs/guide/parsing/">Parsing from strings</a></li></ul></div><div class="nav-group"><div class="nav-title">Simplification</div><ul class="nav-list"><li><a href="/docs/guide/simplification/">Simplification</a><ul class="nav-list nested"><li><a href="/docs/guide/rules/">Rule engine</a></li><li><a href="/docs/guide/egraph/">E-graph saturation</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Mathematics</div><ul class="nav-list"><li><a href="/docs/guide/calculus/">Calculus</a><ul class="nav-list nested"><li><a href="/docs/guide/asymptotics/">Asymptotics of sums</a></li></ul></li><li><a href="/docs/guide/transformations/">Transformations</a></li><li><a href="/docs/guide/probability/">Probability and information theory</a></li><li><a href="/docs/guide/vector-quaternion/">Vector calculus and quaternions</a></li><li><a href="/docs/guide/units/">Units and dimensional analysis</a></li><li><a href="/docs/guide/tensor/">Tensor calculus</a></li><li><a href="/docs/guide/controls/">Controls: LTI systems, Lyapunov and Riccati</a></li><li><a href="/docs/guide/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/guide/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/guide/specfun/">Bessel, Airy, zeta and polylogarithm functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Numerics and codegen</div><ul class="nav-list"><li><a href="/docs/guide/codegen/">Code generation</a><ul class="nav-list nested"><li><a href="/docs/guide/gpu/">GPU support (CUDA)</a></li></ul></li><li><a href="/docs/guide/ball-arithmetic/">Ball arithmetic</a><ul class="nav-list nested"><li><a href="/docs/guide/validated-bounds/">Rigorous global bounds</a></li></ul></li><li><a href="/docs/guide/ode-dae/">ODE and DAE modeling</a></li><li><a href="/docs/guide/pde/">Partial differential equations</a><ul class="nav-list nested"><li><a href="/docs/guide/green-functions/">Green's functions</a></li><li><a href="/docs/guide/pde-nonlinear/">Nonlinear PDEs: symmetries and conservation laws</a></li><li><a href="/docs/guide/numeric-pde/">Numerical PDE analysis: stencils, spectral matrices, von Neumann</a></li><li><a href="/docs/guide/method-of-lines/">Method of lines: symbolic PDE to compiled ODE/DAE</a></li><li><a href="/docs/guide/fex/">Finite Expression Method (FEX)</a></li><li><a href="/docs/guide/many-body/">Many-body systems: proofs for every N</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Solving and optimisation</div><ul class="nav-list"><li><a href="/docs/guide/solving/">Polynomial system solving</a></li><li><a href="/docs/guide/positivity/">Positivity certificates (SOS)</a></li><li><a href="/docs/guide/linear-programming/">Exact linear and integer programming</a></li></ul></div><div class="nav-group"><div class="nav-title">Ecosystem</div><ul class="nav-list"><li><a href="/docs/guide/interop/">Interoperability</a></li><li><a href="/docs/guide/rl/">Reinforcement learning</a></li></ul></div><div class="nav-group"><div class="nav-title">Trust and verification</div><ul class="nav-list"><li><a href="/docs/guide/derivations/">Derivation logs</a></li><li><a href="/docs/guide/claim-graphs/">Claim graphs</a></li><li class="open"><a href="/docs/guide/lean-certs/">Lean certificates</a><ul class="nav-list nested"><li><a href="/docs/guide/certificate-coverage/">Certificate coverage</a></li><li><a href="/docs/guide/lean-kernel/">The reflective certificate kernel</a></li><li><a href="/docs/guide/lean-tactic/" class="active" aria-current="page">The `alkahest_check` tactic</a></li></ul></li><li><a href="/docs/guide/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Agent loops</div><ul class="nav-list"><li><a href="/docs/guide/search-plumbing/">Autoresearch / agent loops</a><ul class="nav-list nested"><li><a href="/docs/guide/budgets/">Budgets, cancellation, and determinism</a></li><li><a href="/docs/guide/batch/">Batch and streaming evaluation</a></li><li><a href="/docs/guide/telescoping/">Creative telescoping (Zeilberger)</a></li><li><a href="/docs/guide/guessing/">Guessing recurrences</a></li><li><a href="/docs/guide/supercongruences/">Supercongruences: sequences modulo p^k</a></li><li><a href="/docs/guide/novelty/">Novelty filtering against OEIS</a></li><li><a href="/docs/guide/ansatz/">Ansatz families and conjecture generation</a></li><li><a href="/docs/guide/crosscheck/">Cross-CAS differential testing</a></li><li><a href="/docs/guide/smt/">SMT/SAT bridge</a></li><li><a href="/docs/guide/pari/">PARI/GP interop (optional)</a></li><li><a href="/docs/guide/logic/">Propositional logic, minimisation and BDDs</a></li></ul></li></ul></div><div class="nav-group"><div class="nav-title">Project</div><ul class="nav-list"><li><a href="/docs/guide/stability/">Stability policy</a></li></ul></div></nav>
+    <nav class="side-nav" data-panel="api" hidden><div class="nav-group"><div class="nav-title">Overview</div><ul class="nav-list"><li><a href="/docs/api/">Python API</a></li></ul></div><div class="nav-group"><div class="nav-title">Core</div><ul class="nav-list"><li><a href="/docs/api/core/">Core</a></li><li><a href="/docs/api/simplify/">Simplification</a></li><li><a href="/docs/api/diff/">Calculus</a></li><li><a href="/docs/api/poly/">Polynomial</a></li><li><a href="/docs/api/numerics/">Numerics and evaluation</a></li><li><a href="/docs/api/transform/">Transformation</a></li><li><a href="/docs/api/pari/">PARI/GP interop</a></li><li><a href="/docs/api/units/">Units</a></li><li><a href="/docs/api/tensor/">Tensor calculus</a></li><li><a href="/docs/api/controls/">Controls</a></li><li><a href="/docs/api/orthopoly/">Orthogonal polynomials and angular momentum</a></li><li><a href="/docs/api/noncommutative/">Noncommutative algebra</a></li><li><a href="/docs/api/specfun/">Special functions</a></li></ul></div><div class="nav-group"><div class="nav-title">Advanced</div><ul class="nav-list"><li><a href="/docs/api/matrix/">Matrix</a></li><li><a href="/docs/api/ode/">ODE and DAE</a></li><li><a href="/docs/api/solve/">Solver</a></li><li><a href="/docs/api/linprog/">Linear and integer programming</a></li><li><a href="/docs/api/logic/">Propositional logic</a></li><li><a href="/docs/api/codegen/">Code generation</a></li><li><a href="/docs/api/workload/">Search / workload</a></li><li><a href="/docs/api/autoresearch/">Autoresearch modules</a></li><li><a href="/docs/api/certificates/">Certificates</a></li><li><a href="/docs/api/errors/">Error handling</a></li></ul></div><div class="nav-group"><div class="nav-title">Submodules</div><ul class="nav-list"><li><a href="/docs/api/mod-ansatz/">alkahest.ansatz</a></li><li><a href="/docs/api/mod-controls/">alkahest.controls</a></li><li><a href="/docs/api/mod-crosscheck/">alkahest.crosscheck</a></li><li><a href="/docs/api/mod-lattice/">alkahest.lattice</a></li><li><a href="/docs/api/mod-number-theory/">alkahest.number_theory</a></li><li><a href="/docs/api/mod-pari/">alkahest.pari</a></li><li><a href="/docs/api/mod-research/">alkahest.research</a></li><li><a href="/docs/api/mod-smt/">alkahest.smt</a></li><li><a href="/docs/api/mod-units/">alkahest.units</a></li></ul></div><div class="nav-group"><div class="nav-title">More</div><ul class="nav-list"><li><a href="/docs/api/plotting/">Plotting, printing and parsing</a></li><li><a href="/docs/api/more/">Everything else</a></li></ul></div><div class="nav-group"><div class="nav-title">Elsewhere</div><ul class="nav-list"><li><a href="/docs/guide/errors/">Error codes</a></li><li><a href="https://docs.rs/alkahest-cas" rel="noopener">Rust API on docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a></li></ul></div></nav>
+  </div>
+  <div class="sidebar-foot">
+    <a class="side-foot-link" href="https://pypi.org/project/alkahest/" rel="noopener">PyPI<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+    <a class="side-foot-link" href="https://docs.rs/alkahest-cas" rel="noopener">docs.rs<svg class="ext" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+  </div>
+</aside>
+<div class="scrim" data-drawer-close></div>
+<main class="main" id="content">
+  <article class="doc">
+    <h1>The alkahest_check tactic</h1>
+    <p><code>alkahest_check</code> brings the <a href="/docs/guide/lean-kernel/">reflective kernel</a> to goals you
+write yourself in Lean. It reifies the goal into the kernel&#39;s <code>AExpr</code> fragment,
+collects the hypotheses that are kernel side conditions, and closes the goal
+with one of the kernel&#39;s soundness theorems, whose Boolean premise Lean&#39;s
+kernel evaluates with <code>decide +kernel</code>. Alkahest acts as an <em>oracle</em>: it can
+compute the witness (atom table, relations, cofactors), but it is not trusted.
+A wrong witness makes the tactic fail, and it can never prove a false goal.
+The design follows Mathlib&#39;s <code>polyrith</code>: call the oracle once, then paste a
+self-contained proof that no longer needs it.</p>
+<div class="code" data-lang="lean"><span class="code-lang">Lean</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> Alkahest.Tactic</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49">example</span><span style="--shiki-light:#24292E"> (x : ℝ) (hx : </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E"> &#x3C; x) : deriv (</span><span style="--shiki-light:#D73A49">fun</span><span style="--shiki-light:#24292E"> y => Real.sqrt y) x = </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> / (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E"> * Real.sqrt x) := </span><span style="--shiki-light:#D73A49">by</span></span>
+<span class="line"><span style="--shiki-light:#24292E">  alkahest_check</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49">example</span><span style="--shiki-light:#24292E"> (x : ℝ) : Real.sin x ^ </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E"> + Real.cos x ^ </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E"> = </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> := </span><span style="--shiki-light:#D73A49">by</span></span>
+<span class="line"><span style="--shiki-light:#24292E">  alkahest_check using ⟨[⟨.var </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">, .zero⟩, ⟨.fn .sin, .var </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">⟩, ⟨.fn .cos, .var </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">⟩],</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    [.pyth (.var </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">)], [[([], </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">)]]⟩</span></span></code></pre></div><h2 id="goals"><a class="hanchor" href="#goals" aria-hidden="true" tabindex="-1">#</a>Goals</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>goal</th>
+<th>checker</th>
+<th>soundness theorem</th>
+</tr>
+</thead><tbody><tr>
+<td><code>HasDerivAt (fun y =&gt; F) f x</code></td>
+<td><code>checkIntegral H F f w</code></td>
+<td><code>integral_sound</code></td>
+</tr>
+<tr>
+<td><code>deriv (fun y =&gt; F) x = f</code></td>
+<td><code>checkIntegral H F f w</code></td>
+<td><code>deriv_sound</code></td>
+</tr>
+<tr>
+<td><code>a = b</code> (real expressions)</td>
+<td><code>checkEq H a b w</code></td>
+<td><code>checkEq_sound</code></td>
+</tr>
+</tbody></table></div>
+<p><code>F</code>, <code>f</code>, <code>a</code> and <code>b</code> are real expressions built from <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>⁻¹</code>,
+<code>^ n</code> (a numeral <code>n : ℕ</code>), numerals, <code>Real.pi</code>, <code>Real.log |·|</code>, and the
+functions <code>Real.exp</code>, <code>Real.log</code>, <code>Real.sin</code>, <code>Real.cos</code>, <code>Real.tan</code>,
+<code>Real.sqrt</code>, <code>Real.arctan</code>, <code>Real.arcsin</code>, <code>Real.arccos</code>, <code>Real.sinh</code>,
+<code>Real.cosh</code>, <code>Real.tanh</code> and <code>Real.arsinh</code>. In an equation, any other subterm
+(<code>f t</code>, <code>x ^ (1/3 : ℝ)</code>, <code>n : ℕ</code> cast to <code>ℝ</code>) is treated as an opaque atom, as
+<code>ring</code> does. In a derivative goal, an opaque subterm may not mention the
+variable of differentiation (the kernel has no derivative for it); it may
+mention parameters.</p>
+<p>The hypotheses used are the local facts of the forms <code>e ≠ 0</code>, <code>¬ e = 0</code>,
+<code>0 &lt; e</code>, <code>e &gt; 0</code>, <code>0 ≤ e</code>, <code>e ≥ 0</code> and <code>a &lt; b</code> (and <code>b &gt; a</code>) over real
+expressions in the same fragment, and conjunctions of them. The kernel&#39;s
+sign checker derives further conditions from them structurally: <code>0 &lt; x</code> gives
+<code>x ≠ 0</code>, <code>exp</code> and <code>cosh</code> are positive, even powers of nonzero terms are
+positive, and <code>b &lt; a</code> gives <code>0 &lt; a - b</code>.</p>
+<p>The differentiability conditions of <code>F</code> (denominators and <code>log</code> arguments
+nonzero, <code>sqrt</code> radicands positive, <code>arcsin</code> arguments in <code>(-1, 1)</code>, <code>cos ≠ 0</code>
+under <code>tan</code>) must follow from the hypotheses. If one does not, the tactic says
+which one to add:</p>
+<div class="code" data-lang="text"><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki"><code>example (x : ℝ) : HasDerivAt (fun y =&gt; Real.log y) x⁻¹ x := by
+  alkahest_check
+-- error: alkahest_check: the function is differentiable here only under side
+-- conditions that do not follow from the hypotheses; add them to the context:
+--   x ≠ 0</code></pre></div><h2 id="where-the-witness-comes-from"><a class="hanchor" href="#where-the-witness-comes-from" aria-hidden="true" tabindex="-1">#</a>Where the witness comes from</h2>
+<ul>
+<li><strong><code>alkahest_check</code></strong> first computes a <em>relation-free</em> witness itself, in
+Lean: the atom table of the two sides (for a derivative goal, of the
+kernel&#39;s own <code>D 0 F</code> and <code>f</code>). That proves every identity that holds as a
+polynomial identity in the atoms: polynomial and rational-function algebra
+where inverses of monomials distribute, and most derivatives of
+compositions (<code>exp ∘ sin</code>, <code>log (y² - 1)</code>, <code>arcsin</code>, <code>arctan</code>, products
+and quotients). No oracle is involved, and the proof is deterministic.</li>
+<li>Identities that need a kernel relation, such as <code>sin² + cos² = 1</code>,
+<code>u · u⁻¹ = 1</code> (with <code>u ≠ 0</code>), <code>√u² = u</code> (with <code>0 ≤ u</code>), <code>tan = sin/cos</code>,
+or the addition formulas for <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>sinh</code> and <code>cosh</code>, need a
+witness with relations and cofactors. Without one, <code>alkahest_check</code> fails
+and prints the reified goal as a JSON query.</li>
+<li><strong><code>alkahest_check using w</code></strong> checks the given witness <code>w : Witness</code> and
+nothing else. This is the reproducible form to commit.</li>
+<li><strong><code>alkahest_check?</code></strong> runs <code>alkahest_check</code> and, on success, suggests the
+self-contained replacement (a code action in the editor): plain
+<code>alkahest_check</code> when the relation-free witness was enough, otherwise
+<code>alkahest_check using ⟨…⟩</code> with the oracle&#39;s witness. With no oracle
+configured it prints the command that answers the query offline.</li>
+</ul>
+<h3 id="offline-python"><a class="hanchor" href="#offline-python" aria-hidden="true" tabindex="-1">#</a>Offline: Python</h3>
+<div class="code" data-lang="text"><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki"><code>example (x : ℝ) : Real.sin (2 * x) = 2 * Real.sin x * Real.cos x := by
+  alkahest_check?
+-- alkahest_check?: no oracle is configured. Compute the witness with
+--   python3 -m alkahest.lean_oracle '{&quot;hyps&quot;:[],&quot;kind&quot;:&quot;eq&quot;,&quot;lhs&quot;:&quot;(.app .sin (.mul (.lit 2) (.var 0)))&quot;,…}'</code></pre></div><p><code>alkahest.experimental.lean_witness</code> answers the same query from Python:</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> lean_witness</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">r </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> lean_witness(</span><span style="--shiki-light:#032F62">'{"kind": "eq", "vars": ["x"], "hyps": [], "rhs": ".one", '</span></span>
+<span class="line"><span style="--shiki-light:#032F62">                 '"lhs": "(.add (.pow (.app .sin (.var 0)) 2) (.pow (.app .cos (.var 0)) 2))"}'</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r[</span><span style="--shiki-light:#032F62">"ok"</span><span style="--shiki-light:#24292E">]        </span><span style="--shiki-light:#6A737D"># True: a witness, and every side condition follows from the hypotheses</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r[</span><span style="--shiki-light:#032F62">"tactic"</span><span style="--shiki-light:#24292E">]    </span><span style="--shiki-light:#6A737D"># 'alkahest_check using ⟨[…], [(.pyth (.var (nat_lit 0)))], […]⟩' — paste this</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r[</span><span style="--shiki-light:#032F62">"missing"</span><span style="--shiki-light:#24292E">]   </span><span style="--shiki-light:#6A737D"># side conditions to add as hypotheses, e.g. ['((x : ℝ) + (1 : ℝ)) ≠ 0']</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r[</span><span style="--shiki-light:#032F62">"detail"</span><span style="--shiki-light:#24292E">]    </span><span style="--shiki-light:#6A737D"># why there is no witness: 'withheld_identity_not_reduced' for a false claim</span></span></code></pre></div><p>The query&#39;s <code>kind</code> is <code>&quot;eq&quot;</code> or <code>&quot;deriv&quot;</code> (for both derivative shapes <code>lhs</code>
+is <code>F</code> and <code>rhs</code> is <code>f</code>), <code>vars</code> names the atoms (only used in messages),
+<code>hyps</code> are <code>Cond</code> data, and <code>lhs</code>/<code>rhs</code> are <code>AExpr</code> data. The answer&#39;s
+witness is Lean source for <code>Alkahest.Kernel.Witness</code>, with the raw literals
+(<code>nat_lit</code>, <code>Int.ofNat</code>) the certificate emitters use.</p>
+<h3 id="online-the-oracle-option"><a class="hanchor" href="#online-the-oracle-option" aria-hidden="true" tabindex="-1">#</a>Online: the oracle option</h3>
+<div class="code" data-lang="lean"><span class="code-lang">Lean</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">set_option</span><span style="--shiki-light:#24292E"> alkahest.oracle </span><span style="--shiki-light:#032F62">"python3 -m alkahest.lean_oracle"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49">example</span><span style="--shiki-light:#24292E"> (x : ℝ) (h : x + </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> ≠ </span><span style="--shiki-light:#005CC5">0</span><span style="--shiki-light:#24292E">) : x / (x + </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">) + </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> / (x + </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">) = </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> := </span><span style="--shiki-light:#D73A49">by</span></span>
+<span class="line"><span style="--shiki-light:#24292E">  alkahest_check</span></span></code></pre></div><p>The option names a command, split on spaces, that reads one JSON query on
+stdin and prints one JSON answer. With it set, <code>alkahest_check</code> asks the
+oracle whenever the relation-free witness is not enough, and
+<code>alkahest_check?</code> turns the answer into a <code>using</code> suggestion. It needs a
+Python environment with <code>alkahest</code> installed (any build: the oracle is in the
+core extension). The option is off by default, and a file that pastes
+<code>alkahest_check using w</code> never runs it.</p>
+<h2 id="for-theorem-proving-agents"><a class="hanchor" href="#for-theorem-proving-agents" aria-hidden="true" tabindex="-1">#</a>For theorem-proving agents</h2>
+<p>An LLM prover in the LeanDojo or LeanAgent style interacts with Lean one
+tactic at a time. <code>alkahest_check</code> fits that loop as a calculation step:</p>
+<ol>
+<li>When the goal is an equation of real expressions, a <code>HasDerivAt</code> or a
+<code>deriv</code> equation, try <code>alkahest_check</code> first. It is cheap (tens of
+milliseconds; see below) and needs nothing outside Lean.</li>
+<li>If it fails with a missing side condition, the message names it in Lean
+syntax (<code>x ≠ 0</code>, <code>0 &lt; x ^ 2 + 1</code>). Prove that fact as a lemma (<code>have h : x ≠ 0 := …</code>, often <code>positivity</code> or <code>by linarith</code>) and retry.</li>
+<li>If it fails because the identity needs relations, run <code>alkahest_check?</code>
+with the oracle option set (or call <code>lean_witness</code> on the printed query from
+the agent&#39;s Python side) and replace the tactic with the suggested
+<code>alkahest_check using ⟨…⟩</code>. The resulting proof replays without Alkahest
+installed, which matters for proof search (no external process in the
+search tree) and for submission to a benchmark checker.</li>
+<li>A failure after that is information: the claim is false, or it needs a
+relation the kernel does not have (<code>log (a·b)</code> splitting needs the kernel&#39;s
+<code>logMul</code>, which the oracle does not generate yet; <code>√(x²) = |x|</code>; special
+functions). Fall back to other tactics.</li>
+</ol>
+<p>Because the checker is verified, an agent cannot be misled by the oracle: the
+tactic either closes the goal with a kernel-checked proof or fails, and
+<code>#print axioms</code> on the result shows only Lean&#39;s standard axioms
+(<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</p>
+<h2 id="check-times"><a class="hanchor" href="#check-times" aria-hidden="true" tabindex="-1">#</a>Check times</h2>
+<p>Measured with Lean&#39;s profiler on the two test files (<code>lean/test/TacticSmoke.lean</code>,
+<code>lean/test/TacticOracle.lean</code>) on one machine, Mathlib import excluded:</p>
+<div class="table-wrap"><table><thead><tr>
+<th></th>
+<th>goals</th>
+<th>per goal, all-in</th>
+<th>the tactic itself</th>
+</tr>
+</thead><tbody><tr>
+<td>offline (<code>alkahest_check</code>, <code>alkahest_check using w</code>)</td>
+<td>30</td>
+<td>about 30 ms</td>
+<td>median 3 ms, max 10 ms</td>
+</tr>
+<tr>
+<td>online (oracle asked for every goal)</td>
+<td>15</td>
+<td>about 0.23 s</td>
+<td>median 0.17 s, max 0.19 s</td>
+</tr>
+</tbody></table></div>
+<p>&quot;All-in&quot; is the file&#39;s elaboration time above an import-only file, divided by
+the number of goals: statement elaboration, reification, and the kernel&#39;s
+evaluation of the checker. The online figure is almost all the oracle
+process: starting Python and importing <code>alkahest</code> once per call. Importing
+<code>Alkahest.Tactic</code> (Mathlib included) takes about 15 s, as for any Mathlib file.</p>
+<h2 id="limitations"><a class="hanchor" href="#limitations" aria-hidden="true" tabindex="-1">#</a>Limitations</h2>
+<ul>
+<li>The goal must be literally of one of the three shapes; the tactic does not
+<code>intro</code>, unfold definitions or rewrite with <code>deriv</code> lemmas first. Use
+<code>show</code> or <code>unfold</code> to expose the shape.</li>
+<li>In a derivative goal, if the point <code>x</code> also occurs inside <code>F</code> as a
+parameter (<code>HasDerivAt (fun y =&gt; x * y) x x</code>), the two occurrences become
+different variables and the check fails. Rename the point.</li>
+<li>Side conditions are only what the structural sign checker derives from the
+hypotheses: <code>1 &lt; x</code> does not give <code>x ^ 2 - 1 ≠ 0</code>. State the condition the
+error message names.</li>
+<li>The oracle generates the relations of <code>alkahest-core</code>&#39;s certificate emitter:
+<code>u·u⁻¹</code>, <code>√u²</code>, Pythagoras for <code>sin/cos</code> and <code>cosh/sinh</code>, <code>tan</code>, <code>tanh</code>,
+the <code>sin</code>/<code>cos</code>/<code>exp</code> addition families on integer multiples of one
+argument, and <code>log (exp a)</code>. The kernel&#39;s other relations (<code>logMul</code>,
+<code>logPow</code>, <code>logInv</code>, <code>expLog</code>, <code>sqrtMul</code>, <code>sinhAdd</code>, <code>coshAdd</code>) can be used in
+a hand-written witness.</li>
+<li>Inequalities, limits, sums and integrals over intervals are not supported:
+the kernel decides equalities and derivatives only.</li>
+</ul>
+
+  </article>
+  <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/lean-kernel/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">The reflective certificate kernel</span></a><a class="pager-next" href="/docs/guide/errors/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Error handling</span></a></nav>
+  <footer class="doc-foot">
+    <a class="foot-gh" href="https://github.com/alkahest-cas/alkahest/edit/main/docs/mdbook/src/lean-tactic.md" rel="noopener" aria-label="View source on GitHub" title="View source on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <span class="foot-meta">alkahest 3.15.1</span>
+  </footer>
+</main>
+<aside class="toc" aria-label="On this page">
+  <div class="toc-inner">
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#goals">Goals</a></li><li class="d2"><a href="#where-the-witness-comes-from">Where the witness comes from</a></li><li class="d3"><a href="#offline-python">Offline: Python</a></li><li class="d3"><a href="#online-the-oracle-option">Online: the oracle option</a></li><li class="d2"><a href="#for-theorem-proving-agents">For theorem-proving agents</a></li><li class="d2"><a href="#check-times">Check times</a></li><li class="d2"><a href="#limitations">Limitations</a></li></ul>
+  </div>
+</aside>
+</div>
+<a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></a>
+<div class="search" id="search" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="search-input" type="search" placeholder="Search guides and API" autocomplete="off" spellcheck="false" aria-label="Search"><button type="button" class="search-close" data-search-close aria-label="Close search"><kbd class="hide-sm">Esc</kbd><span class="show-sm">Cancel</span></button></div>
+    <ul class="search-results" id="search-results" role="listbox"></ul>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span></div>
+  </div>
+</div>
+</body>
+</html>
