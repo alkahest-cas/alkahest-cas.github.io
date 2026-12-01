@@ -511,6 +511,312 @@ closed shells with Padé pair Jastrow factors, <code>N↑ = N↓ = N/2</code>
 <p>The single-thread cost grows like <code>N³</code> for large <code>N</code> (LU and the inverse) on
 top of the <code>O(N²)</code> orbital and pair evaluations. Compiling the orbitals (with
 their exact derivatives) takes 4–40 ms.</p>
+<h2 id="rigorous-energy-bounds-for-trial-wavefunctions"><a class="hanchor" href="#rigorous-energy-bounds-for-trial-wavefunctions" aria-hidden="true" tabindex="-1">#</a>Rigorous energy bounds for trial wavefunctions</h2>
+<p>For <code>H = −(1/2m) Δ + V</code> and a trial function <code>ψ</code>, the <strong>Rayleigh–Ritz
+principle</strong> says</p>
+<div class="code" data-lang="text"><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki"><code>E₀ ≤ R[ψ] = ⟨ψ, Hψ⟩ / ⟨ψ, ψ⟩ = ( (1/2m)‖∇ψ‖² + ⟨ψ, Vψ⟩ ) / ‖ψ‖² .</code></pre></div><p>Any trial gives an upper bound. Here the bound is <em>certified</em>: <code>R[ψ]</code> is
+computed with a rigorous enclosure, and the result records how.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> ak</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> fractions </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> Fraction</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest.experimental </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> rayleigh_bound, temple_bound, weinstein_bound</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E">pool </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.ExprPool()</span></span>
+<span class="line"><span style="--shiki-light:#24292E">x </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"x"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">half </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.rational(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Harmonic oscillator with a too-narrow Gaussian: R = a/2 + 1/(8a) at a = 2/5</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">pool.rational(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">5</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">b </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> rayleigh_bound(psi, [x], half </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(b.kind, b.tier, b.exact_upper)   </span><span style="--shiki-light:#6A737D"># rayleigh_upper exact 41/80</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(b.upper)                          </span><span style="--shiki-light:#6A737D"># 0.5125 — E0 = 1/2 lies below</span></span></code></pre></div><p>The kinetic term is always evaluated as <code>(1/2m)‖∇ψ‖²</code>, the quadratic form of
+<code>H</code>. That form is valid for any trial in the form domain, including trials
+with cusps such as <code>e^{−r}</code>, and needs only first derivatives.</p>
+<p>The bound holds for the lowest eigenvalue of <strong>every</strong> <code>H</code>-invariant sector
+that contains <code>ψ</code>. An antisymmetric <code>ψ</code> therefore bounds the fermionic ground
+state, and a radial <code>ψ</code> the lowest <code>l = 0</code> level. For the coordinate systems
+below and a symmetric <code>V</code>, the unrestricted ground state is positive and lies
+in the sector of a symmetric trial.</p>
+<h3 id="three-tiers-always-reported"><a class="hanchor" href="#three-tiers-always-reported" aria-hidden="true" tabindex="-1">#</a>Three tiers, always reported</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Tier</th>
+<th>When</th>
+<th>What you get</th>
+</tr>
+</thead><tbody><tr>
+<td><code>exact</code></td>
+<td>the integrals have closed forms</td>
+<td>exact rationals, or closed forms over <code>Q(√π, ln 2, π², e^κ)</code> enclosed in Arb</td>
+</tr>
+<tr>
+<td><code>validated_quadrature</code></td>
+<td>Cartesian <code>n ≤ 3</code>, or radial</td>
+<td>Taylor-model quadrature with proved error bounds</td>
+</tr>
+<tr>
+<td><code>monte_carlo</code></td>
+<td>any Cartesian dimension, <strong>only on request</strong></td>
+<td>a confidence interval — <strong>not a bound</strong></td>
+</tr>
+</tbody></table></div>
+<p><code>tier=&quot;auto&quot;</code> (the default) tries <code>exact</code>, then <code>validated_quadrature</code>, and
+otherwise refuses with <code>E-MB-207</code>. It never falls back to Monte Carlo.</p>
+<p><strong>Exact families.</strong> Moments are computed in closed form when the trial is in
+one of these families:</p>
+<ul>
+<li><strong>Cartesian, whole space:</strong> <code>ψ = Σ P_k(x) e^{L_k(x)}</code> with polynomial <code>P_k</code>
+and quadratic <code>L_k</code>. <code>V</code> may be any rational function for which <code>Vψ²</code> and
+<code>(Hψ)²</code> are polynomials times Gaussians. That covers polynomial potentials,
+and Calogero–Moser <code>1/(x_i − x_j)²</code> terms against a Jastrow factor that
+cancels them. The moments come from Isserlis&#39; recursion and are exact
+rationals when all terms share one Gaussian.</li>
+<li><strong>Cartesian, Dirichlet box:</strong> a polynomial <code>ψ</code> that vanishes on the
+boundary, which is checked exactly.</li>
+<li><strong>Radial</strong> (<code>coords=&quot;radial&quot;, dim=d</code>): <code>ψ = Σ P_k(r) e^{−a_k r − c_k r²}</code>,
+with a Slater or a Gaussian exponent in each product, and <code>V</code> a Laurent
+polynomial in <code>r</code> (Coulomb, harmonic, centrifugal).</li>
+<li><strong>Hylleraas</strong> (<code>coords=&quot;hylleraas&quot;</code>, variables <code>[r1, r2, r12]</code>): two
+particles in 3-D, <code>ψ = Σ P_k(r1, r2, r12) e^{−a_k r1 − b_k r2}</code>, with <code>V</code> a
+Laurent polynomial. <code>⟨H⟩</code> is exact for any exponents. <code>⟨H²⟩</code> is exact when
+every product has equal exponents in <code>r1</code> and <code>r2</code>; its singular terms
+produce <code>ln 2</code> and <code>π²</code>.</li>
+</ul>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">r1, r2, r12 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"r1"</span><span style="--shiki-light:#24292E">), pool.symbol(</span><span style="--shiki-light:#032F62">"r2"</span><span style="--shiki-light:#24292E">), pool.symbol(</span><span style="--shiki-light:#032F62">"r12"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">v_he </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> r1</span><span style="--shiki-light:#D73A49">**-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> r2</span><span style="--shiki-light:#D73A49">**-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> r12</span><span style="--shiki-light:#D73A49">**-</span><span style="--shiki-light:#005CC5">1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D"># Helium, screened hydrogenic trial at the variational optimum alpha = 27/16</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi_he </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">pool.rational(</span><span style="--shiki-light:#005CC5">27</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">16</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (r1 </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> r2))</span></span>
+<span class="line"><span style="--shiki-light:#24292E">he </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> temple_bound(psi_he, [r1, r2, r12], v_he, </span><span style="--shiki-light:#E36209">coords</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"hylleraas"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(he.exact_upper)          </span><span style="--shiki-light:#6A737D"># -729/256 = -(27/16)^2 = -2.84765625</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(he.lower, he.upper)      </span><span style="--shiki-light:#6A737D"># contains the true -2.9037243770...</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(he.e1_source)            </span><span style="--shiki-light:#6A737D"># derived by comparison: ... +1/r12 dropped ...</span></span></code></pre></div><p><strong>Validated quadrature.</strong> On the whole space the integrand is not truncated:
+the trial is replaced by <code>ψ·χ_L</code> with the polynomial cutoff
+<code>χ_L(x) = Π_i (1 − (x_i/L)^{2p})²</code>. <code>χ_L</code> and its gradient vanish on
+<code>|x_i| = L</code>, so the cut-off trial is a legitimate trial in the operator
+domain, and its integrals over <code>[−L, L]ⁿ</code> <em>are</em> its whole-space integrals. No
+tail estimate is needed and the bound is rigorous. The cost is that it is the
+bound for a slightly different trial, which <code>assumptions</code> says (<code>L</code> is chosen
+automatically, or set it with <code>cutoff_radius=</code>).</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">r </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> pool.symbol(</span><span style="--shiki-light:#032F62">"r"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psi </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">(x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">))     </span><span style="--shiki-light:#6A737D"># no closed form</span></span>
+<span class="line"><span style="--shiki-light:#24292E">q </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> rayleigh_bound(psi, [x], x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">4</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(q.tier)                                </span><span style="--shiki-light:#6A737D"># validated_quadrature</span></span>
+<span class="line"><span style="--shiki-light:#24292E">hq </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> rayleigh_bound(ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">r), [r], </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">(r</span><span style="--shiki-light:#D73A49">**-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#E36209">coords</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"radial"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">tier</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"quadrature"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(hq.upper)                              </span><span style="--shiki-light:#6A737D"># -0.4999999...  (E0 = -1/2)</span></span></code></pre></div><p><strong>Monte Carlo</strong> samples <code>|ψ|²</code> with Metropolis and averages the local energy
+<code>Hψ/ψ</code>. It reports a batch-means confidence interval, and every result it
+produces has <code>rigorous == False</code> and a statement beginning
+<code>STATISTICAL, NOT A BOUND</code>. Use it for high dimension, where rigorous
+integration is out of reach.</p>
+<h3 id="lower-bounds-temple-and-weinstein"><a class="hanchor" href="#lower-bounds-temple-and-weinstein" aria-hidden="true" tabindex="-1">#</a>Lower bounds: Temple and Weinstein</h3>
+<p>Both need the second moment <code>⟨H²⟩ = ‖Hψ‖²/‖ψ‖²</code>, computed in the same tiers,
+which requires <code>ψ</code> to be in the operator domain. That is checked: a 1-D radial
+trial with <code>ψ&#39;(0) ≠ 0</code> has a kink, its Laplacian contains a delta function,
+and the call refuses with <code>E-MB-204</code>.</p>
+<ul>
+<li><strong>Temple:</strong> if <code>⟨H⟩ &lt; ε₁ ≤ E₁</code>, the next spectral point above <code>E₀</code> in the
+sector, then <code>E₀ ≥ ⟨H⟩ − (⟨H²⟩ − ⟨H⟩²)/(ε₁ − ⟨H⟩)</code>. Pass a proved <code>ε₁</code> as
+<code>e1_lower=</code>. If you leave it out, alkahest derives one by <strong>comparison</strong>
+where it can: <code>V ≥ W</code> implies <code>λ_k(H) ≥ λ_k(H_W)</code> by min–max. The comparison
+operators are an exactly harmonic <code>V</code>, a radial <code>V ≥ k r² + c</code> or
+<code>V ≥ c − Z/r</code>, and <code>V ≥ −Z₁/r₁ − Z₂/r₂</code> in Hylleraas coordinates. Otherwise
+the call refuses with <code>E-MB-205</code>.</li>
+<li><strong>Weinstein:</strong> with <code>σ² = ⟨H²⟩ − ⟨H⟩²</code>, the interval <code>[⟨H⟩ − σ, ⟨H⟩ + σ]</code>
+contains <strong>some point of the spectrum</strong>. It need not be <code>E₀</code>, nor an
+eigenvalue: for hydrogen it may be a point of the continuum <code>[0, ∞)</code>. It
+says something about <code>E₀</code> only together with a gap estimate.</li>
+</ul>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">w </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> weinstein_bound(ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">pool.rational(</span><span style="--shiki-light:#005CC5">9</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">10</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> r), [r], </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">(r</span><span style="--shiki-light:#D73A49">**-</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">), </span><span style="--shiki-light:#E36209">coords</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#032F62">"radial"</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">dim</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(w.lower, w.upper)        </span><span style="--shiki-light:#6A737D"># contains -1/2, the 1s level</span></span>
+<span class="line"><span style="--shiki-light:#24292E">t </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> temple_bound(ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">(x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">)), [x], half </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> x</span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#E36209">e1_lower</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">Fraction(</span><span style="--shiki-light:#005CC5">3</span><span style="--shiki-light:#24292E">, </span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(t.lower, t.upper)        </span><span style="--shiki-light:#6A737D"># [0.5 - ..., 0.625]</span></span></code></pre></div><h3 id="certificates"><a class="hanchor" href="#certificates" aria-hidden="true" tabindex="-1">#</a>Certificates</h3>
+<p>Every result carries <code>tier</code>, <code>rigorous</code>, <code>statement</code>, <code>assumptions</code> (domain,
+boundary conditions, the excited-state bound and where it came from) and a
+derivation <code>log</code>. <code>to_dict()</code> returns all of it as one record. The exact tier
+also gives <code>exact_lower</code> / <code>exact_upper</code> as <code>&quot;p/q&quot;</code> strings and the closed
+forms of the integrals in <code>moments.closed_form</code>.</p>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">d </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> he.to_dict()</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(d[</span><span style="--shiki-light:#032F62">"tier"</span><span style="--shiki-light:#24292E">], d[</span><span style="--shiki-light:#032F62">"rigorous"</span><span style="--shiki-light:#24292E">], </span><span style="--shiki-light:#005CC5">len</span><span style="--shiki-light:#24292E">(d[</span><span style="--shiki-light:#032F62">"assumptions"</span><span style="--shiki-light:#24292E">]))</span></span></code></pre></div><p>Exact-tier results are not yet exported as Lean statements; that is future
+work for the reflective kernel.</p>
+<h3 id="validation-ladder"><a class="hanchor" href="#validation-ladder" aria-hidden="true" tabindex="-1">#</a>Validation ladder</h3>
+<p>Each row is computed by the code on this page. <code>E</code> is the true ground-state
+energy; the interval is <code>[Temple, Rayleigh]</code> unless marked.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>System</th>
+<th>Trial</th>
+<th><code>E</code></th>
+<th>Interval</th>
+<th>Tier</th>
+</tr>
+</thead><tbody><tr>
+<td>Harmonic oscillator, 1-D</td>
+<td><code>e^{−x²/2}</code> (exact)</td>
+<td><code>1/2</code></td>
+<td><code>[1/2, 1/2]</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Harmonic oscillator, 1-D</td>
+<td><code>e^{−9x²/20}</code></td>
+<td><code>1/2</code></td>
+<td><code>[0.49719, 0.50278]</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Harmonic oscillator, 1-D</td>
+<td><code>e^{−2x²/5}</code></td>
+<td><code>1/2</code></td>
+<td><code>[0.48687, 0.5125]</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Harmonic oscillator, 1-D</td>
+<td><code>e^{−2x²/5}</code></td>
+<td><code>1/2</code></td>
+<td><code>[0.48687, 0.51250]</code></td>
+<td>validated quadrature</td>
+</tr>
+<tr>
+<td>Hydrogen</td>
+<td><code>e^{−r}</code> (exact)</td>
+<td><code>−1/2</code></td>
+<td><code>[−1/2, −1/2]</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Hydrogen</td>
+<td><code>e^{−9r/10}</code></td>
+<td><code>−1/2</code></td>
+<td><code>[−0.51689, −0.495]</code></td>
+<td>exact (and quadrature)</td>
+</tr>
+<tr>
+<td>Hydrogen</td>
+<td><code>e^{−4r/5}</code></td>
+<td><code>−1/2</code></td>
+<td><code>[−0.55211, −0.48]</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Helium</td>
+<td><code>e^{−2(r₁+r₂)}</code></td>
+<td><code>−2.903724…</code></td>
+<td><code>[−7.1667, −2.75]</code></td>
+<td>exact, <code>ε₁ = −5/2</code> derived</td>
+</tr>
+<tr>
+<td>Helium</td>
+<td><code>e^{−27/16 (r₁+r₂)}</code></td>
+<td><code>−2.903724…</code></td>
+<td><code>[−5.4287, −2.84765625]</code></td>
+<td>exact, <code>ε₁ = −5/2</code> derived</td>
+</tr>
+<tr>
+<td>Helium</td>
+<td><code>(1 + 3r₁₂/10) e^{−37/20 (r₁+r₂)}</code></td>
+<td><code>−2.903724…</code></td>
+<td><code>[−3.2809, −2.88990]</code></td>
+<td>exact, <code>ε₁ = −5/2</code> derived</td>
+</tr>
+<tr>
+<td>Hooke&#39;s atom, <code>ω = 1/2</code></td>
+<td><code>(1 + r₁₂/2) e^{−(r₁²+r₂²)/4}</code> (exact)</td>
+<td><code>2</code></td>
+<td><code>[2, 2]</code></td>
+<td>exact (c.m. + relative)</td>
+</tr>
+<tr>
+<td>Calogero–Moser, <code>N = 3</code>, <code>λ = 2</code></td>
+<td>Jastrow × <code>e^{−Σx²/2}</code> (exact)</td>
+<td><code>15/2</code></td>
+<td><code>[15/2, 15/2]</code></td>
+<td>exact, <code>ε₁ = E₀ + ω</code> supplied</td>
+</tr>
+<tr>
+<td>Calogero–Moser, <code>N = 3</code>, <code>λ = 2</code></td>
+<td>Jastrow × <code>e^{−11Σx²/20}</code></td>
+<td><code>15/2</code></td>
+<td><code>[7.4633, 7.5341]</code></td>
+<td>exact, <code>ε₁ = E₀ + ω</code> supplied</td>
+</tr>
+<tr>
+<td>Calogero–Moser, <code>N = 4</code>, <code>λ = 2</code></td>
+<td>Jastrow × <code>e^{−Σx²/2}</code> (exact)</td>
+<td><code>14</code></td>
+<td><code>[14, 14]</code></td>
+<td>exact, <code>ε₁ = E₀ + ω</code> supplied</td>
+</tr>
+</tbody></table></div>
+<p>The intervals tighten as the trial improves, and every one contains the true
+energy. The exact-tier rows take well under a second each (<code>N = 4</code>
+Calogero–Moser takes about 3 s); the one-dimensional quadrature rows take
+about half a second.</p>
+<p>Hooke&#39;s atom is solved by separating the centre of mass, which is an exact
+identity for that Hamiltonian: <code>H = H_cm + H_rel</code> with <code>H_cm</code> an oscillator of
+mass 2 and <code>H_rel = −Δ + ω²r²/4 + 1/r</code> of reduced mass ½. At <code>ω = 1/2</code>
+(spring constant <code>k = ω² = 1/4</code>) the exact ground state is
+<code>(1 + r₁₂/2) e^{−(r₁² + r₂²)/4}</code> with <code>E = 2</code> hartree (Kais, Herschbach &amp;
+Levine, <em>J. Chem. Phys.</em> 91, 7791 (1989); Taut, <em>Phys. Rev. A</em> 48, 3561
+(1993)). The certificate confirms it independently: the variance of the
+trial is exactly zero. The helium reference value is Pekeris&#39;s
+<code>−2.903724377…</code> (<em>Phys. Rev.</em> 115, 1216 (1959)).</p>
+<h3 id="limits"><a class="hanchor" href="#limits" aria-hidden="true" tabindex="-1">#</a>Limits</h3>
+<ul>
+<li>Rigorous integration in high dimension is infeasible in general. The
+rigorous tiers cover closed-form families in any dimension, and quadrature
+in at most three Cartesian dimensions or one radial dimension. Anything else
+is Monte Carlo, labelled as statistical.</li>
+<li>Three-dimensional quadrature works but is slow and loose. For the 3-D
+oscillator with <code>e^{−2r²/5}</code> (<code>R = 1.5375</code>) it uses up its 4000-box budget
+in about six minutes and certifies <code>E₀ ≤ 1.5742</code>. That bound is sound, and
+<code>budget_exhausted</code> is set. One-dimensional and radial quadrature takes under
+a second and is tight to about <code>10⁻⁷</code>.</li>
+<li>Gaussian-type orbitals with Coulomb terms in Cartesian coordinates (the
+Boys-function integrals) are not implemented. Radial and Hylleraas
+coordinates cover hydrogen- and helium-like problems instead.</li>
+<li>Hylleraas <code>⟨H²⟩</code> with unequal exponents (for example Eckart&#39;s open-shell
+trial) has logarithmic terms that are not implemented, so it refuses with
+<code>E-MB-200</code>. <code>⟨H⟩</code>, and with it the upper bound, stays exact.</li>
+<li>Derived <code>ε₁</code> values come from crude comparison operators and are often far
+below the true <code>E₁</code>, so Temple bounds can be loose. For helium the derived
+<code>ε₁ = −5/2</code> lies far below the true <code>2¹S</code> level at <code>−2.146</code>.</li>
+</ul>
+<h3 id="refusals"><a class="hanchor" href="#refusals" aria-hidden="true" tabindex="-1">#</a>Refusals</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead><tbody><tr>
+<td><code>E-MB-200</code></td>
+<td>exact tier requested, but an integral has no closed form in the supported families</td>
+</tr>
+<tr>
+<td><code>E-MB-201</code></td>
+<td>malformed problem (coordinates, domain, mass)</td>
+</tr>
+<tr>
+<td><code>E-MB-202</code></td>
+<td>a defining integral diverges (trial not normalisable or not in the form domain)</td>
+</tr>
+<tr>
+<td><code>E-MB-203</code></td>
+<td>the trial violates the Dirichlet boundary condition</td>
+</tr>
+<tr>
+<td><code>E-MB-204</code></td>
+<td>the trial is not in the operator domain, so <code>⟨H²⟩</code> is undefined</td>
+</tr>
+<tr>
+<td><code>E-MB-205</code></td>
+<td>Temple: no <code>ε₁</code> available, or <code>⟨H⟩ &lt; ε₁</code> fails</td>
+</tr>
+<tr>
+<td><code>E-MB-206</code></td>
+<td>Monte Carlo sampling failed</td>
+</tr>
+<tr>
+<td><code>E-MB-207</code></td>
+<td><code>tier=&quot;auto&quot;</code> found no rigorous tier</td>
+</tr>
+</tbody></table></div>
 <h2 id="references"><a class="hanchor" href="#references" aria-hidden="true" tabindex="-1">#</a>References</h2>
 <ul>
 <li>F. Calogero, <em>Solution of the one-dimensional N-body problems with
@@ -537,7 +843,7 @@ exact concrete-<code>N</code> check.</p>
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#representation">Representation</a></li><li class="d2"><a href="#calculus-with-a-symbolic-particle-label">Calculus with a symbolic particle label</a></li><li class="d2"><a href="#how-identities-are-decided">How identities are decided</a></li><li class="d2"><a href="#verifying-hψ--eψ-for-every-n">Verifying Hψ = Eψ for every N</a></li><li class="d2"><a href="#domain-and-soundness">Domain and soundness</a></li><li class="d2"><a href="#antisymmetry-and-slater-determinants">Antisymmetry and Slater determinants</a></li><li class="d3"><a href="#exchange-symmetry-at-concrete-n">Exchange symmetry at concrete N</a></li><li class="d3"><a href="#for-every-n-structural-proofs">For every N: structural proofs</a></li><li class="d3"><a href="#slater-determinants">Slater determinants</a></li><li class="d3"><a href="#slaterjastrow">Slater–Jastrow</a></li><li class="d3"><a href="#float64-evaluation-for-vmc">Float64 evaluation for VMC</a></li><li class="d2"><a href="#references">References</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#representation">Representation</a></li><li class="d2"><a href="#calculus-with-a-symbolic-particle-label">Calculus with a symbolic particle label</a></li><li class="d2"><a href="#how-identities-are-decided">How identities are decided</a></li><li class="d2"><a href="#verifying-hψ--eψ-for-every-n">Verifying Hψ = Eψ for every N</a></li><li class="d2"><a href="#domain-and-soundness">Domain and soundness</a></li><li class="d2"><a href="#antisymmetry-and-slater-determinants">Antisymmetry and Slater determinants</a></li><li class="d3"><a href="#exchange-symmetry-at-concrete-n">Exchange symmetry at concrete N</a></li><li class="d3"><a href="#for-every-n-structural-proofs">For every N: structural proofs</a></li><li class="d3"><a href="#slater-determinants">Slater determinants</a></li><li class="d3"><a href="#slaterjastrow">Slater–Jastrow</a></li><li class="d3"><a href="#float64-evaluation-for-vmc">Float64 evaluation for VMC</a></li><li class="d2"><a href="#rigorous-energy-bounds-for-trial-wavefunctions">Rigorous energy bounds for trial wavefunctions</a></li><li class="d3"><a href="#three-tiers-always-reported">Three tiers, always reported</a></li><li class="d3"><a href="#lower-bounds-temple-and-weinstein">Lower bounds: Temple and Weinstein</a></li><li class="d3"><a href="#certificates">Certificates</a></li><li class="d3"><a href="#validation-ladder">Validation ladder</a></li><li class="d3"><a href="#limits">Limits</a></li><li class="d3"><a href="#refusals">Refusals</a></li><li class="d2"><a href="#references">References</a></li></ul>
   </div>
 </aside>
 </div>

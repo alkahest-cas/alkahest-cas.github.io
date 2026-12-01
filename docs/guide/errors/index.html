@@ -896,6 +896,11 @@ wrapper it surfaced through.</p>
 <td>Rigorous Taylor-model bounds. <strong>Every variant is a refusal, never a guess</strong> — see <a href="/docs/guide/validated-bounds/">Rigorous global bounds</a></td>
 </tr>
 <tr>
+<td><code>E-MB-200</code> … <code>E-MB-207</code></td>
+<td><code>ValidatedError</code> (<code>EnergyBoundError</code> in Rust)</td>
+<td>Rigorous energy bounds for trial wavefunctions (<code>alkahest.experimental.rayleigh_bound</code>, <code>temple_bound</code>, <code>weinstein_bound</code>, <code>energy_moments</code>). Every one is a refusal: <code>200</code> no closed form in the exact tier, <code>201</code> a malformed problem, <code>202</code> a divergent defining integral, <code>203</code> a violated Dirichlet condition, <code>204</code> a trial outside the operator domain (so <code>⟨H²⟩</code> is undefined), <code>205</code> Temple not applicable (no <code>ε₁</code>, or <code>⟨H⟩ &lt; ε₁</code> fails), <code>206</code> Monte Carlo sampling failed, <code>207</code> <code>tier=&quot;auto&quot;</code> found no rigorous tier. Monte Carlo results are never errors and never rigorous — see <a href="/docs/guide/many-body/#refusals">Many-body systems § Refusals</a></td>
+</tr>
+<tr>
 <td><code>E-NT-*</code></td>
 <td><code>NumberTheoryError</code> (<code>001</code>–<code>005</code>), <code>ArithmeticError</code> (<code>006</code>)</td>
 <td>FLINT-backed integer number theory (<code>alkahest.number_theory</code>), including the classical arithmetic functions, which are exposed under <code>alkahest.experimental</code> — the partition function, Bernoulli, Euler, Stirling and harmonic numbers, Möbius μ, σ_k and sums of squares. Those refuse with <code>ArithmeticError</code>, which is <code>#[non_exhaustive]</code> and <strong>wraps</strong> a <code>NumberTheoryError</code> when the argument is out of domain, so <code>001</code>/<code>002</code> reach a caller unchanged; in Python it is a <em>subclass</em> of <code>NumberTheoryError</code>, so one <code>except</code> still catches both. <code>E-NT-006</code> is a <strong>work cap</strong>, not a claim that the value does not exist: <code>p(10^9)</code> is a perfectly good integer, this module simply will not spend unbounded time on a call that looked cheap. Note the Bernoulli convention is <code>B₁ = −1/2</code></td>

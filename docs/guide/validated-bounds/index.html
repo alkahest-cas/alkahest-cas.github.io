@@ -597,6 +597,17 @@ symbolic powers (via <code>exp(b·log a)</code>, needing <code>a &gt; 0</code>),
 backwards); an explicit Taylor method needs <code>h ≈ 1/‖∂f/∂y‖</code>, so stiff systems
 hit <code>max_steps</code> (<code>E-VALIDATED-008</code>) rather than produce a result; on chaotic
 systems the width grows like <code>e^(λt)</code> and eventually trips <code>E-VALIDATED-007</code>.</p>
+<h2 id="energy-bounds-for-trial-wavefunctions"><a class="hanchor" href="#energy-bounds-for-trial-wavefunctions" aria-hidden="true" tabindex="-1">#</a>Energy bounds for trial wavefunctions</h2>
+<p><code>alkahest.experimental.rayleigh_bound</code>, <code>temple_bound</code> and <code>weinstein_bound</code>
+build on this module to certify the energy of a trial wavefunction:
+<code>E₀ ≤ ⟨ψ,Hψ⟩/⟨ψ,ψ⟩</code> with a rigorous enclosure, and Temple / Weinstein lower
+bounds from <code>⟨H²⟩</code>. Their validated-quadrature tier is the multivariate
+companion of <code>verified_integral</code> above. It integrates Taylor models over boxes
+in up to three dimensions (<code>TaylorModel::integrate_normalized</code>), and it avoids
+the improper-integral limitation by certifying a polynomially cut-off trial
+<code>ψ·Π(1 − (x_i/L)^{2p})²</code>, which is itself a valid trial, instead of bounding a
+tail. When the integrals have closed forms they are computed exactly instead.
+See <a href="/docs/guide/many-body/#rigorous-energy-bounds-for-trial-wavefunctions">Many-body systems § Rigorous energy bounds</a>.</p>
 
   </article>
   <nav class="pager" aria-label="Pagination"><a class="pager-prev" href="/docs/guide/ball-arithmetic/" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Ball arithmetic</span></a><a class="pager-next" href="/docs/guide/ode-dae/" rel="next"><span class="pager-dir">Next</span><span class="pager-title">ODE and DAE modeling</span></a></nav>
@@ -607,7 +618,7 @@ systems the width grows like <code>e^(λt)</code> and eventually trips <code>E-V
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#the-soundness-contract">The soundness contract</a></li><li class="d2"><a href="#why-not-just-use-interval-arithmetic">Why not just use interval arithmetic</a></li><li class="d2"><a href="#branch-and-bound">Branch-and-bound</a></li><li class="d2"><a href="#three-valued-predicates">Three-valued predicates</a></li><li class="d3"><a href="#proving-a-root-exists">Proving a root exists</a></li><li class="d3"><a href="#inequalities-that-are-tight-at-an-endpoint">Inequalities that are tight at an endpoint</a></li><li class="d3"><a href="#undecided-is-not-monotone-in-the-box">&quot;undecided&quot; is not monotone in the box</a></li><li class="d2"><a href="#which-functions-are-covered--ask-before-you-build-the-workload">Which functions are covered — ask before you build the workload</a></li><li class="d2"><a href="#refusals">Refusals</a></li><li class="d2"><a href="#removable-singularities-in-verified_integral">Removable singularities in verified_integral</a></li><li class="d2"><a href="#bounded-integrands-whose-taylor-model-runs-out-of-domain">Bounded integrands whose Taylor model runs out of domain</a></li><li class="d3"><a href="#what-is-still-refused">What is still refused</a></li><li class="d2"><a href="#relation-to-the-rest-of-the-stack">Relation to the rest of the stack</a></li><li class="d2"><a href="#scope-of-this-release">Scope of this release</a></li><li class="d2"><a href="#validated-ode-integration--verified_ode">Validated ODE integration — verified_ode</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#the-soundness-contract">The soundness contract</a></li><li class="d2"><a href="#why-not-just-use-interval-arithmetic">Why not just use interval arithmetic</a></li><li class="d2"><a href="#branch-and-bound">Branch-and-bound</a></li><li class="d2"><a href="#three-valued-predicates">Three-valued predicates</a></li><li class="d3"><a href="#proving-a-root-exists">Proving a root exists</a></li><li class="d3"><a href="#inequalities-that-are-tight-at-an-endpoint">Inequalities that are tight at an endpoint</a></li><li class="d3"><a href="#undecided-is-not-monotone-in-the-box">&quot;undecided&quot; is not monotone in the box</a></li><li class="d2"><a href="#which-functions-are-covered--ask-before-you-build-the-workload">Which functions are covered — ask before you build the workload</a></li><li class="d2"><a href="#refusals">Refusals</a></li><li class="d2"><a href="#removable-singularities-in-verified_integral">Removable singularities in verified_integral</a></li><li class="d2"><a href="#bounded-integrands-whose-taylor-model-runs-out-of-domain">Bounded integrands whose Taylor model runs out of domain</a></li><li class="d3"><a href="#what-is-still-refused">What is still refused</a></li><li class="d2"><a href="#relation-to-the-rest-of-the-stack">Relation to the rest of the stack</a></li><li class="d2"><a href="#scope-of-this-release">Scope of this release</a></li><li class="d2"><a href="#validated-ode-integration--verified_ode">Validated ODE integration — verified_ode</a></li><li class="d2"><a href="#energy-bounds-for-trial-wavefunctions">Energy bounds for trial wavefunctions</a></li></ul>
   </div>
 </aside>
 </div>
