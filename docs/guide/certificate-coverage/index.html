@@ -118,7 +118,7 @@
 <td>⛔ withheld</td>
 <td><code>form=apply, funcs=abs,log, fn_arg=other, mul=none, pow=none, pow_base=none</code></td>
 <td><code>log(abs(x))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code></td>
 </tr>
 <tr>
 <td>✅ certified</td>
@@ -322,13 +322,13 @@
 <td>⛔ withheld</td>
 <td><code>form=product, funcs=abs,cos,log, fn_arg=other, mul=scalar, pow=none, pow_base=none</code></td>
 <td><code>(-1 * log(abs(cos(x))))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>product_rule</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code>, <code>product_rule</code></td>
 </tr>
 <tr>
 <td>⛔ withheld</td>
 <td><code>form=product, funcs=abs,log, fn_arg=other, mul=scalar, pow=nat, pow_base=var</code></td>
 <td><code>(1/2 * log(abs((-1 + x^2))))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>product_rule</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code>, <code>product_rule</code></td>
 </tr>
 <tr>
 <td>⛔ withheld</td>
@@ -496,19 +496,19 @@
 <td>⛔ withheld</td>
 <td><code>form=sum, funcs=abs,log, fn_arg=other, mul=scalar, pow=nat, pow_base=var</code></td>
 <td><code>((-1 * log(abs((-2 + x)))) + (1/2 * log(abs(((-4 * x) + 3 + x^2)))))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>product_rule</code>, <code>sum_rule</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code>, <code>product_rule</code>, <code>sum_rule</code></td>
 </tr>
 <tr>
 <td>⛔ withheld</td>
 <td><code>form=sum, funcs=abs,log, fn_arg=other, mul=scalar, pow=neg_one, pow_base=expr</code></td>
 <td><code>(((-1 + x)^-1 * -1/2) + (-1/4 * log(abs((-1 + x)))) + (1/4 * log(abs((1 + x)))))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>power_rule</code>, <code>product_rule</code>, <code>sum_rule</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code>, <code>power_rule</code>, <code>product_rule</code>, <code>sum_rule</code></td>
 </tr>
 <tr>
 <td>⛔ withheld</td>
 <td><code>form=sum, funcs=abs,log, fn_arg=other, mul=scalar, pow=none, pow_base=none</code></td>
 <td><code>((-1 * log(abs((-1 + x)))) + log(abs((-2 + x))))</code>, <code>((-1/2 * log(abs((-3 + x)))) + (-1/6 * log(abs((-1 + x)))) + (1/2 * log(abs((-2 + x)))) + (1/6 * log(abs((-4 + x)))))</code></td>
-<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>product_rule</code>, <code>sum_rule</code></td>
+<td><code>diff_log</code>, <code>diff_nonsmooth</code>, <code>nonsmooth_a_e</code>, <code>product_rule</code>, <code>sum_rule</code></td>
 </tr>
 <tr>
 <td>⛔ withheld</td>
