@@ -71,7 +71,7 @@
 <li><strong>Rust:</strong> <code>alkahest_cas::experimental::*</code>, plus anything not in <code>stable</code></li>
 <li><strong>Python:</strong> <code>alkahest.experimental.*</code>, plus anything re-exported from the native module but not in <code>__all__</code></li>
 </ul>
-<p>Experimental APIs may change in any minor release. Pin a specific point release if you depend on them.</p>
+<p>Experimental APIs may change in any minor release. Pin a specific point release if you depend on them. (On the Rust side CI currently rejects breaking changes to every public item, experimental ones included — see <a href="#enforcement">Enforcement</a> — so in practice they have changed additively; the policy does not promise that.)</p>
 <h2 id="deprecation-policy"><a class="hanchor" href="#deprecation-policy" aria-hidden="true" tabindex="-1">#</a>Deprecation policy</h2>
 <p>Removed stable symbols are kept as <code>#[deprecated]</code> shims for one full major cycle before deletion:</p>
 <ol>
@@ -81,9 +81,9 @@
 <p>Python deprecations emit <code>DeprecationWarning</code> from the point of deprecation.</p>
 <h2 id="enforcement"><a class="hanchor" href="#enforcement" aria-hidden="true" tabindex="-1">#</a>Enforcement</h2>
 <ul>
-<li><code>cargo semver-checks</code> — runs on every PR via <code>.github/workflows/alkahest-semver-check.yml</code>. Fails the PR if any stable Rust API breaks.</li>
+<li><code>cargo semver-checks check-release -p alkahest-cas --baseline-rev origin/main</code> — runs on every PR via <code>.github/workflows/alkahest-semver-check.yml</code>, with all features enabled. It checks <strong>every public item</strong> of the <code>alkahest-cas</code> crate against <code>main</code>, not only <code>alkahest_cas::stable</code>: removing a <code>pub</code> item, changing a signature or changing a <code>pub</code> struct&#39;s fields fails the PR, even inside <code>experimental</code> or a module that is not re-exported from <code>stable</code>. In practice the Rust API evolves additively everywhere; the <code>stable</code> / <code>experimental</code> split says what we <em>promise</em> to keep across a major release, while the check is stricter than that promise.</li>
 <li><code>scripts/check_api_freeze.py</code> — guards against removals from <code>alkahest.__all__</code> within a major cycle.</li>
-<li><code>CHANGELOG.md</code> — Keep-a-Changelog format; every release documents additions, deprecations, and (in major bumps) removals.</li>
+<li><code>RELEASE_NOTES.md</code> — brief notes per release: additions, behaviour changes and deprecations, and (in major bumps) removals. (Releases up to 3.15.1 also have a detailed <code>CHANGELOG.md</code> in git history.)</li>
 </ul>
 <h2 id="error-codes"><a class="hanchor" href="#error-codes" aria-hidden="true" tabindex="-1">#</a>Error codes</h2>
 <p>Diagnostic error codes (e.g. <code>E-POLY-001</code>) are also stable. A code that is <strong>reachable
