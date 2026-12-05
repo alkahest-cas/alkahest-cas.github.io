@@ -119,7 +119,7 @@ finite <code>RLIMIT_AS</code> (<code>ulimit -v</code>, or a container memory lim
 <section class="sym" id="request_cancel"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">request_cancel</span>()<span class="sig-ret"> → None</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#request_cancel" aria-label="Link to request_cancel">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L446" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#request_cancel" aria-label="Link to request_cancel">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L453" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Request cancellation of the current cooperative operation(s), process-wide.</p>
 <p>See <code>alkahest_core::budget::request_cancel</code> — checked by every
 cooperative checkpoint on every thread until <a href="/docs/api/workload/#clear_cancel"><code>clear_cancel()</code></a> is
@@ -128,33 +128,33 @@ called.</p>
 <section class="sym" id="clear_cancel"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">clear_cancel</span>()<span class="sig-ret"> → None</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#clear_cancel" aria-label="Link to clear_cancel">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L456" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#clear_cancel" aria-label="Link to clear_cancel">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L463" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Clear a previously requested cancellation.</p>
 <p>Call this before starting the next candidate in a fan-out loop.</p>
 </div></section>
 <section class="sym" id="is_cancelled"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">is_cancelled</span>()<span class="sig-ret"> → bool</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#is_cancelled" aria-label="Link to is_cancelled">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L464" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#is_cancelled" aria-label="Link to is_cancelled">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L471" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return <code>True</code> if <a href="/docs/api/workload/#request_cancel"><code>request_cancel()</code></a> was called and not yet cleared.</p>
 </div></section>
 <section class="sym" id="is_budget_active"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">is_budget_active</span>()<span class="sig-ret"> → bool</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#is_budget_active" aria-label="Link to is_budget_active">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L469" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#is_budget_active" aria-label="Link to is_budget_active">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L476" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return <code>True</code> if a <a href="/docs/api/workload/#Budget"><code>Budget</code></a> is active on this thread.</p>
 </div></section>
 <section class="sym" id="budget_seed"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">budget_seed</span>()<span class="sig-ret"> → int | None</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#budget_seed" aria-label="Link to budget_seed">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L474" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#budget_seed" aria-label="Link to budget_seed">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_budget.py#L481" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return the seed of the innermost active <a href="/docs/api/workload/#Budget"><code>Budget</code></a> on this thread.</p>
 <p><code>None</code> if no budget is active or the active budget did not set one.</p>
 </div></section>
 <section class="sym" id="active_budget"><div class="sym-head">
   <span class="kind kind-function">function</span>
   <pre class="sig"><code><span class="sig-name">active_budget</span>()<span class="sig-ret"> → Any | None</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#active_budget" aria-label="Link to active_budget">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_context.py#L365" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#active_budget" aria-label="Link to active_budget">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_context.py#L448" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Return the <a href="/docs/api/workload/#Budget"><code>Budget</code></a> from the innermost active context,
 or <code>None</code> if no context set one.</p>
 <p>The budget is already active in the Rust-side cooperative checkpoint
@@ -226,7 +226,7 @@ milliseconds. Raised once <code>fn</code> has actually finished — see above.</
 <section class="sym" id="BatchItem"><div class="sym-head">
   <span class="kind kind-class">class</span>
   <pre class="sig"><code><span class="sig-kw">class </span><span class="sig-name">BatchItem</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#BatchItem" aria-label="Link to BatchItem">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L108" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#BatchItem" aria-label="Link to BatchItem">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L109" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>One slot&#39;s outcome from <a href="/docs/api/workload/#batch_map"><code>batch_map()</code></a> or a <code>*_many</code> helper.</p>
 <p>Exactly one of <em>value</em> / <em>error</em> is populated: <code>ok=True</code> implies
 <code>error is None</code> and <code>value</code> is whatever <em>fn</em> returned (often a
@@ -255,23 +255,23 @@ on success.</p>
     <code>type(exc).__name__</code>.</p>
 </dd></div><div class="param"><dt><code class="pname">elapsed_ms</code><span class="ptype">float or None</span></dt><dd><p>Wall-clock time spent inside <em>fn</em> for this item, in milliseconds.</p>
 </dd></div></dl><div class="members"><div class="members-title">Properties</div><div class="member" id="BatchItem.index">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">index</span><span class="sig-ann">: int</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.index" aria-label="Link to BatchItem.index">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L147" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">index</span><span class="sig-ann">: int</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.index" aria-label="Link to BatchItem.index">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L148" rel="noopener">source</a></div></div>
   
 </div>
 <div class="member" id="BatchItem.ok">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">ok</span><span class="sig-ann">: bool</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.ok" aria-label="Link to BatchItem.ok">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L148" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">ok</span><span class="sig-ann">: bool</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.ok" aria-label="Link to BatchItem.ok">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L149" rel="noopener">source</a></div></div>
   
 </div>
 <div class="member" id="BatchItem.value">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">value</span><span class="sig-ann">: Any | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.value" aria-label="Link to BatchItem.value">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L149" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">value</span><span class="sig-ann">: Any | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.value" aria-label="Link to BatchItem.value">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L150" rel="noopener">source</a></div></div>
   
 </div>
 <div class="member" id="BatchItem.error">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">error</span><span class="sig-ann">: dict[str, Any] | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.error" aria-label="Link to BatchItem.error">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L150" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">error</span><span class="sig-ann">: dict[str, Any] | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.error" aria-label="Link to BatchItem.error">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L151" rel="noopener">source</a></div></div>
   
 </div>
 <div class="member" id="BatchItem.elapsed_ms">
-  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">elapsed_ms</span><span class="sig-ann">: float | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.elapsed_ms" aria-label="Link to BatchItem.elapsed_ms">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L151" rel="noopener">source</a></div></div>
+  <div class="member-head"><pre class="sig sig-member"><code><span class="sig-name">elapsed_ms</span><span class="sig-ann">: float | None</span></code></pre><div class="sym-links"><a class="hanchor-inline" href="#BatchItem.elapsed_ms" aria-label="Link to BatchItem.elapsed_ms">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/__init__.py#L152" rel="noopener">source</a></div></div>
   
 </div></div></div></section>
 <section class="sym" id="batch_map"><div class="sym-head">
@@ -284,7 +284,7 @@ on success.</p>
     <span class="sig-p">max_workers</span><span class="sig-ann">: int | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">**kwargs</span><span class="sig-ann">: Any</span>
 )<span class="sig-ret"> → list[BatchItem]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#batch_map" aria-label="Link to batch_map">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L199" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#batch_map" aria-label="Link to batch_map">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L207" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Call <code>fn(item, **kwargs)</code> for every item in <em>items</em>, never raising.</p>
 
 <div class="doc-sub">Parameters</div><dl class="params"><div class="param"><dt><code class="pname">fn</code><span class="ptype">callable</span></dt><dd><p>Called as <code>fn(item, **kwargs)</code> for each item. Any <code>Exception</code>
@@ -300,7 +300,9 @@ will not make anything incorrect — order is preserved either way,
 and the ambient <code>context(budget=...)</code> is re-entered inside each
 worker so a trip is reported as <code>E-BUDGET-00x</code> on the item that
 tripped, exactly as it would be sequentially (see the module
-docstring for the per-field semantics).</p>
+docstring for the per-field semantics). The rest of the calling
+thread&#39;s <code>context(...)</code> — <code>require_certificate</code>, assumptions,
+pool, domain — is re-entered on each worker too.</p>
 </dd></div><div class="param"><dt><code class="pname">max_workers</code><span class="ptype">int, optional</span></dt><dd><p>Forwarded to <code>ThreadPoolExecutor</code>. Ignored
 when <code>parallel=False</code>.</p>
 </dd></div><div class="param"><dt><code class="pname">**kwargs</code></dt><dd><p>Forwarded to every call to <em>fn</em>.</p>
@@ -325,7 +327,7 @@ does not make under <code>parallel=True</code>.</p>
     <span class="sig-p">max_workers</span><span class="sig-ann">: int | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">**kwargs</span><span class="sig-ann">: Any</span>
 )<span class="sig-ret"> → Iterator[BatchItem]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#batch_map_iter" aria-label="Link to batch_map_iter">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L267" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#batch_map_iter" aria-label="Link to batch_map_iter">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L278" rel="noopener">source</a></div>
 </div><div class="sym-body"><p>Streaming counterpart of <a href="/docs/api/workload/#batch_map"><code>batch_map()</code></a>.</p>
 
 <div class="doc-sub">Order guarantee</div><ul>
@@ -362,7 +364,7 @@ behaviour described above.</p>
     <span class="sig-p">max_workers</span><span class="sig-ann">: int | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">**kwargs</span><span class="sig-ann">: Any</span>
 )<span class="sig-ret"> → list[BatchItem]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#integrate_many" aria-label="Link to integrate_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L348" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#integrate_many" aria-label="Link to integrate_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L360" rel="noopener">source</a></div>
 </div><div class="sym-body"><p><a href="/docs/api/workload/#batch_map"><code>batch_map()</code></a> over <a href="/docs/api/diff/#integrate"><code>integrate()</code></a>, one call per integrand.</p>
 
 <div class="doc-sub">Parameters</div><dl class="params"><div class="param"><dt><code class="pname">exprs</code><span class="ptype">iterable of Expr or DerivedResult</span></dt><dd><p>Integrands, evaluated independently.</p>
@@ -392,7 +394,7 @@ integrator&#39;s own code (typically <code>E-INT-001</code>) rather than
     <span class="sig-p">max_workers</span><span class="sig-ann">: int | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">**kwargs</span><span class="sig-ann">: Any</span>
 )<span class="sig-ret"> → list[BatchItem]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#simplify_many" aria-label="Link to simplify_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L397" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#simplify_many" aria-label="Link to simplify_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L409" rel="noopener">source</a></div>
 </div><div class="sym-body"><p><a href="/docs/api/workload/#batch_map"><code>batch_map()</code></a> over <a href="/docs/api/simplify/#simplify"><code>simplify()</code></a>, one call per expression.</p>
 
 <div class="doc-sub">Parameters</div><dl class="params"><div class="param"><dt><code class="pname">exprs</code><span class="ptype">iterable of Expr or DerivedResult</span></dt><dd><p>Expressions to simplify independently.</p>
@@ -416,7 +418,7 @@ integrator&#39;s own code (typically <code>E-INT-001</code>) rather than
     <span class="sig-p">max_workers</span><span class="sig-ann">: int | None</span><span class="sig-def">=None</span>,
     <span class="sig-p">**kwargs</span><span class="sig-ann">: Any</span>
 )<span class="sig-ret"> → list[BatchItem]</span></code></pre>
-  <div class="sym-links"><a class="hanchor-inline" href="#diff_many" aria-label="Link to diff_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L436" rel="noopener">source</a></div>
+  <div class="sym-links"><a class="hanchor-inline" href="#diff_many" aria-label="Link to diff_many">#</a><a class="src" href="https://github.com/alkahest-cas/alkahest/blob/main/python/alkahest/_batch.py#L448" rel="noopener">source</a></div>
 </div><div class="sym-body"><p><a href="/docs/api/workload/#batch_map"><code>batch_map()</code></a> over <a href="/docs/api/diff/#diff"><code>diff()</code></a>, one call per expression.</p>
 
 <div class="doc-sub">Parameters</div><dl class="params"><div class="param"><dt><code class="pname">exprs</code><span class="ptype">iterable of Expr or DerivedResult</span></dt><dd><p>Expressions to differentiate independently.</p>
