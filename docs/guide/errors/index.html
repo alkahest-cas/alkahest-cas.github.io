@@ -234,6 +234,11 @@ string. Branch on <code>.code</code>, print <code>str(e)</code>.</p>
 <td><strong>Proven</strong> non-elementary: no elementary antiderivative exists. The message names the integrand (and, labelled, the sub-integrand or coefficient that carries the obstruction)</td>
 <td>Use the special-function answer if one is offered, or integrate numerically</td>
 </tr>
+<tr>
+<td><code>E-INT-005</code></td>
+<td><strong>Proven</strong> divergent: the definite integral has no value (a pole on the integration path, or too little decay at infinity)</td>
+<td>Check the bounds against the integrand&#39;s poles; a Cauchy principal value, where one exists, is a different quantity</td>
+</tr>
 </tbody></table></div>
 <h3 id="solvererror-e-solve-"><a class="hanchor" href="#solvererror-e-solve-" aria-hidden="true" tabindex="-1">#</a>SolverError (E-SOLVE-*)</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -446,6 +451,11 @@ loop must record as <strong>undecided</strong>, never as a negative result.</p>
 <td><code>E-INT-004</code></td>
 <td><code>IntegrationError</code></td>
 <td>Proven non-elementary. <strong>This one is a verdict, not a refusal</strong> — keep it apart from the rest</td>
+</tr>
+<tr>
+<td><code>E-INT-005</code></td>
+<td><code>IntegrationError</code></td>
+<td>Proven divergent definite integral. Also a verdict</td>
 </tr>
 <tr>
 <td><code>E-BUDGET-001..005</code></td>
