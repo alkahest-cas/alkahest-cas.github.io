@@ -277,8 +277,15 @@ on sample points, not a proof of normalisability.</p>
 that <code>−½(Δv + |∇v|²) + V</code> reduces to a constant at the fitted <code>N</code>. The
 residual is assembled summand by summand, expanded, grouped by the
 particles each term involves and simplified group by group, so the cost
-grows like <code>N³</code>. This is an exact proof at the fitted <code>N</code>; nothing is
-sampled.</p>
+grows like <code>N³</code>. A group the simplifier cannot reduce because it holds a
+distance under a square root (<code>r_ij = √Q</code>, from a <code>P</code> or <code>R</code> leaf inside a
+<code>log</code> or a quotient) is decided exactly once more: each <code>√Q</code> becomes a symbol
+<code>ρ</code>, the group is put over one denominator, numerator and denominator are
+reduced modulo <code>ρ² = Q</code>, and <code>ρ</code> is cleared from the denominator by its
+conjugate; the group is proved constant only when the numerator is then the
+constant times the denominator (anything else stays undecided, never
+refuted). This is how Hooke&#39;s atom <code>log(1 + r₁₂/2) − (r₁² + r₂²)/4</code> is proved
+with <code>E = 2</code>. This is an exact proof at the fitted <code>N</code>; nothing is sampled.</p>
 <!-- doc-check: needs numpy -->
 <div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> numpy </span><span style="--shiki-light:#D73A49">as</span><span style="--shiki-light:#24292E"> np</span></span>
 <span class="line"><span style="--shiki-light:#D73A49">from</span><span style="--shiki-light:#24292E"> alkahest </span><span style="--shiki-light:#D73A49">import</span><span style="--shiki-light:#24292E"> fex</span></span>

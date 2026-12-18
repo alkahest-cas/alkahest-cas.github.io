@@ -303,7 +303,7 @@ configurations per estimate, three moves apart, after 300 burn-in moves):</p>
 <td>Hooke&#39;s atom, <code>k = ¼</code></td>
 <td>found by <code>loss=&quot;vmc&quot;</code> search over <code>B(U(P),R2)</code> (2.6 s)</td>
 <td><code>2</code> (exact)</td>
-<td><code>2.000000 ± 0</code></td>
+<td><code>2.000000 ± 0</code>; <code>finalize_many_body</code>: <code>exactly_verified</code>, <code>E = 2</code></td>
 <td><code>2·10⁻³²</code></td>
 </tr>
 <tr>
@@ -369,11 +369,12 @@ are closed forms (Calogero 1971; Moshinsky 1968 and its <code>N</code>-particle 
 modes; Hooke&#39;s atom at <code>k = ¼</code>: Kais, Herschbach &amp; Levine 1989, Taut 1993,
 <code>ψ = (1 + r₁₂/2) e^{−(r₁² + r₂²)/4}</code>). The search recovers Hooke&#39;s closed
 form exactly, <code>log(1 + r₁₂/2) − (r₁² + r₂²)/4</code>, and <code>cusp_conditions</code> proves
-its electron–electron cusp; <code>finalize_many_body</code>&#39;s grouped zero test of the
-log-form residual leaves that one <code>unverified</code> (a rational function of the
-square root <code>r₁₂</code> that the grouping does not reduce), so for Hooke&#39;s atom the
-exact energy <code>2</code> is the literature&#39;s, confirmed — statistically — by the
-zero variance.</p>
+its electron–electron cusp; <code>finalize_many_body</code> then <strong>proves</strong>
+<code>Hψ = 2ψ</code> exactly: the pair group of the log-form residual is a rational
+function of <code>x</code> and the distance <code>r₁₂ = √Q</code>, which is put over one
+denominator, reduced modulo <code>(√Q)² = Q</code>, and cleared of <code>√Q</code> in the
+denominator by its conjugate; what remains is the constant <code>2</code> (status
+<code>exactly_verified</code>, the energy derived, not taken from the literature).</p>
 <p><strong>The cusps and the variance.</strong> Without the electron–electron cusp the
 local energy has a <code>1/r₁₂</code> spike: on samples with <code>r₁₂ &lt; 0.1</code> the variance of
 <code>E_L</code> is <code>48.7</code> for <code>e^{−2(r₁+r₂)}</code>, <code>13.9</code> with the wrong amplitude <code>¼</code>, and
