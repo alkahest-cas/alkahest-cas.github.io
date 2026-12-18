@@ -107,8 +107,8 @@ products of positive terms, <code>b &lt; a ⟹ a - b &gt; 0</code>;</li>
 <code>(u^(1/q))^q = u</code> (needs <code>0 ≤ u</code>), <code>erfc u = 1 - erf u</code>,
 <code>sin² + cos² = 1</code>, <code>cosh² - sinh² = 1</code>, the addition formulas for <code>sin</code>,
 <code>cos</code>, <code>sinh</code>, <code>cosh</code> and <code>exp</code>, <code>tan = sin/cos</code>, <code>tanh = sinh/cosh</code>,
-<code>log (exp a) = a</code>, and a few more. Their side conditions are also decided
-from <code>H</code>.</li>
+<code>log (exp a) = a</code>, <code>√(a·b) = √a·√b</code>, <code>√(a⁻¹) = (√a)⁻¹</code>, <code>√(a²) = a</code>, and a
+few more. Their side conditions are also decided from <code>H</code>.</li>
 </ol>
 <p>Atoms are given by a table in the witness, but the kernel normalises each
 atom&#39;s argument against the earlier entries. So <code>sin (x + 1)</code> and
@@ -117,6 +117,15 @@ integrand, are the same atom without any trusted matching. Inverses distribute
 over monomials unconditionally (<code>(c·a²)⁻¹ = c⁻¹·(a⁻¹)²</code> holds in Lean&#39;s ℝ,
 where <code>0⁻¹ = 0</code>). Facts that need a nonzero denominator enter only through the
 relation <code>u·u⁻¹ = 1</code>, whose condition the checker decides.</p>
+<p>A function argument is normalised as a polynomial, so two arguments that are
+equal only through a relation (<code>π/2·(√(2/π)·x)²</code> and <code>x²</code>, which need
+<code>√(2/π)² = 2/π</code> and <code>π·π⁻¹ = 1</code>) give two different atoms. The relation
+<code>congr f a b cs</code> joins them: it states <code>f a = f b</code> and carries cofactors <code>cs</code>
+that certify <code>a - b</code> as a combination of the relations listed <em>after</em> it in
+the witness. <code>congrsOk</code> checks each congruence against that suffix, so the
+certified equalities are well founded, and <code>Rel.sound</code> uses <code>a = b</code> only
+through that check (<code>congrsOk_sound</code>). This is how <code>∫ sin(x²)</code> (Fresnel <code>S</code> at
+<code>√(2/π)·x</code>) and <code>∫ e^(-x²/2)</code> (<code>erf</code> at <code>x·√½</code>) are certified.</p>
 <h2 id="special-functions-and-roots"><a class="hanchor" href="#special-functions-and-roots" aria-hidden="true" tabindex="-1">#</a>Special functions and roots</h2>
 <p>The normal form treats <code>g(u)</code> as an opaque atom, so the checker only needs a
 function&#39;s <strong>derivative</strong>. Any function defined as the integral of an
@@ -390,10 +399,13 @@ the kernel&#39;s own order.</li>
 <p>The Rust emitter (<code>alkahest-core/src/lean/kernel.rs</code>) mirrors the Lean checker
 exactly: the same <code>D</code>, the same normal form and the same sign rules. It
 computes the atom table, relations and cofactors the checker will accept, and
-re-verifies the identity before emitting. When it cannot encode an answer
+re-verifies the identity before emitting. Its search tries relations between
+atoms first; only when that fails does it add congruences, and then canonical
+square roots of constant factors (<code>√(π/4) = ½·√π</code>, <code>√(2/π) = √2·(√π)⁻¹</code>, from
+the unconditional <code>sqrtMul</code>/<code>sqrtInv</code>/<code>sqrtSq</code> instances), so certificates
+the first search finds are unchanged. When it cannot encode an answer
 (<code>RootSum</code>, special functions outside the table above such as <code>EllipticF</code>,
-constants of unproved sign, atoms whose arguments differ only through an
-irrational scaling such as <code>fresnels(x·√(2/π))</code>), <code>integrate</code>&#39;s certificate
+constants of unproved sign), <code>integrate</code>&#39;s certificate
 falls back to the <code>HasDerivAt</code> tactic emitter,
 and <code>certificate_status[&quot;kernel_detail&quot;]</code> gives the reason
 (<code>withheld_special_function</code>, <code>withheld_unsupported_node</code>, …). A definite
