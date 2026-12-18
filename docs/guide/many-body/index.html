@@ -187,7 +187,71 @@ modes are the centre of mass at <code>ω</code> and <code>N − 1</code> relativ
 <span class="line"><span style="--shiki-light:#24292E">    r2(i, j), i, j, N</span></span>
 <span class="line"><span style="--shiki-light:#24292E">)</span></span>
 <span class="line"><span style="--shiki-light:#24292E">E3 </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#005CC5"> 3</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> (om </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> (N </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> Om </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">)</span></span>
-<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(P.verify(psi3, V3, E3, </span><span style="--shiki-light:#E36209">concrete</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">,))[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])     </span><span style="--shiki-light:#6A737D"># → exactly_verified</span></span></code></pre></div><h2 id="domain-and-soundness"><a class="hanchor" href="#domain-and-soundness" aria-hidden="true" tabindex="-1">#</a>Domain and soundness</h2>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(P.verify(psi3, V3, E3, </span><span style="--shiki-light:#E36209">concrete</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">,))[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">])     </span><span style="--shiki-light:#6A737D"># → exactly_verified</span></span></code></pre></div><p><strong>Every dimension <code>D</code> at once.</strong> Pass a symbol as <code>dim=</code>. Coordinates are
+then <code>Indexed(x, i, c)</code> inside component sums <code>Sum(q, c, 1, D)</code> whose summand
+<code>q</code> is a homogeneous quadratic in the components, so that <code>ψ</code> and <code>V</code> see the
+particles only through <code>|x_i|²</code>, <code>x_i·x_j</code> and <code>|x_i − x_j|²</code> (anything else
+is refused with <code>E-MB-003</code>). The result is proved for every <code>N</code> <strong>and every
+<code>D</code></strong> from exact symbolic-<code>N</code> proofs at a few concrete dimensions:</p>
+<ol>
+<li>by the chain rule in the Gram invariants, <code>Hψ/ψ − E</code> is a polynomial in
+<code>D</code> of degree at most <code>p = max(1 + deg_D c, deg_D V, deg_D E)</code> (only
+<code>Δ_m|x_m|² = Δ_m|x_m − x_j|² = 2D</code> brings in <code>D</code>; <code>V</code>, <code>E</code> and the kinetic
+coefficient must be polynomials in <code>D</code>, which is checked);</li>
+<li>the body-form proof shows every group summand — a function of at most
+<code>k = max(2b_ψ − 1, b_V)</code> particles, <code>b</code> the body orders — is zero;</li>
+<li>in <code>D ≥ k</code> those particles&#39; Gram matrix takes every positive-definite
+value, so a group that vanishes there vanishes on the whole invariant
+domain;</li>
+<li>proofs at the <code>p + 1</code> dimensions <code>D = k, …, k + p</code> make each group&#39;s
+polynomial in <code>D</code> vanish identically.</li>
+</ol>
+<div class="code" data-lang="python"><span class="code-lang">Python</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E">D, c </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> p.symbol(</span><span style="--shiki-light:#032F62">"D"</span><span style="--shiki-light:#24292E">), p.symbol(</span><span style="--shiki-light:#032F62">"c"</span><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">co </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> lambda</span><span style="--shiki-light:#24292E"> a: akx.particle(x, a, c)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">n2D </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> lambda</span><span style="--shiki-light:#24292E"> a: akx.Sum(co(a) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, c, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, D)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">r2D </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#D73A49"> lambda</span><span style="--shiki-light:#24292E"> a, b: akx.Sum((co(a) </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> co(b)) </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">, c, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, D)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">psiD </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> ak.exp(</span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E">om </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> akx.Sum(n2D(i), i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49">              -</span><span style="--shiki-light:#24292E"> (Om </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#24292E"> om) </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> N) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> akx.pair_sum(r2D(i, j), i, j, N))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">VD</span><span style="--shiki-light:#D73A49"> =</span><span style="--shiki-light:#24292E"> om </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> /</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> akx.Sum(n2D(i), i, </span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E">, N) </span><span style="--shiki-light:#D73A49">+</span><span style="--shiki-light:#24292E"> (Om </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> -</span><span style="--shiki-light:#24292E"> om </span><span style="--shiki-light:#D73A49">**</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#24292E"> (</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#D73A49"> *</span><span style="--shiki-light:#24292E"> N) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> akx.pair_sum(</span></span>
+<span class="line"><span style="--shiki-light:#24292E">    r2D(i, j), i, j, N</span></span>
+<span class="line"><span style="--shiki-light:#24292E">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E">rD </span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E"> akx.verify_many_body(psiD, </span><span style="--shiki-light:#005CC5">VD</span><span style="--shiki-light:#24292E">, D </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> (om </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#D73A49"> +</span><span style="--shiki-light:#24292E"> (N </span><span style="--shiki-light:#D73A49">-</span><span style="--shiki-light:#005CC5"> 1</span><span style="--shiki-light:#24292E">) </span><span style="--shiki-light:#D73A49">*</span><span style="--shiki-light:#24292E"> Om </span><span style="--shiki-light:#D73A49">/</span><span style="--shiki-light:#005CC5"> 2</span><span style="--shiki-light:#24292E">), x, N, </span><span style="--shiki-light:#E36209">dim</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">D, </span><span style="--shiki-light:#E36209">concrete</span><span style="--shiki-light:#D73A49">=</span><span style="--shiki-light:#24292E">(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E">,))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5">print</span><span style="--shiki-light:#24292E">(rD[</span><span style="--shiki-light:#032F62">"status"</span><span style="--shiki-light:#24292E">], rD[</span><span style="--shiki-light:#032F62">"dims"</span><span style="--shiki-light:#24292E">])                </span><span style="--shiki-light:#6A737D"># → exactly_verified [3, 4]</span></span></code></pre></div><p>The test suite also proves the <code>D</code>-dimensional Calogero-type model
+<code>ψ = ∏ r_ij^λ e^{−ωΣ|x|²/2}</code> with
+<code>V = ω²/2 Σ|x|² + λ(λ + D − 2) Σ r_ij⁻² + (λ²/2) Σ_{m≠j≠k} (x_m−x_j)·(x_m−x_k)/(r_mj² r_mk²)</code>,
+<code>E = ωDN/2 + λωN(N−1)/2</code> (the three-body term vanishes in <code>D = 1</code>, giving
+Calogero–Moser), for every <code>N</code> and <code>D</code>.</p>
+<p><strong>Conditions at coincidences and at the boundary.</strong> The result&#39;s
+<code>conditions</code> (for a concrete <code>dim</code>) lists them as items instead of assuming
+them:</p>
+<ul>
+<li><code>coincidence</code> (one dimension): for each Jastrow factor <code>|g(x_i − x_j)|^λ</code>
+with <code>g = 0</code> at coincidence, the order <code>m</code> to which <code>g</code> vanishes (first
+derivative proved non-zero) and the exponent <code>mλ</code>. <code>proved</code> only for a
+rational <code>mλ &gt; 1</code> when this is the only pair factor and the other factors
+of <code>ψ</code> are exponentials of polynomials (<code>ψ</code> is <code>C¹</code> there and <code>ψ&#39;&#39;</code>
+integrable, so <code>Hψ = Eψ</code> holds as a distributional identity on all of
+<code>R^N</code>); <code>assumed</code> with the condition stated for a symbolic <code>λ</code> or other
+factors; <code>sectors_only</code> for <code>0 &lt; mλ ≤ 1</code>, a negative exponent, or a base
+without <code>|·|</code> under a non-integer power (not real across the
+coincidence); <code>not_analysed</code> when <code>m</code> is not determined, and in <code>D ≥ 2</code>.</li>
+<li><code>boundary</code>: for trigonometric <code>ψ</code>/<code>V</code>, a period <code>π/κ</code> read off the
+arguments; <code>proved</code> only when no coordinate occurs outside a particle sum
+or product in <code>ψ</code> and <code>V</code> and every innermost summand (for <code>|g|^λ</code>: <code>g²</code>)
+is invariant under <code>x_i → x_i + π/κ</code> (Calogero–Sutherland: period <code>L</code>; an
+extra <code>exp(Σx_i)</code> is not periodic and is not proved). Otherwise decay:
+<code>proved</code> only when <code>log ψ</code> is a one-body Gaussian <code>−a Σ|x_m|²</code> with a
+positive rational <code>a</code> plus logarithms of Jastrow products with polynomial
+bases and non-negative rational exponents; any other coordinate-dependent
+term (a pair Gaussian, <code>Σ x_i x_j</code>, …) or a symbolic <code>a</code> makes it
+<code>assumed</code> (the condition — a negative-definite quadratic form for every
+<code>N</code> — is stated).</li>
+</ul>
+<p>In symbolic-<code>D</code> mode, <code>V</code>, <code>E</code> and the kinetic coefficient must be
+polynomials in <code>D</code> <strong>structurally</strong> (only <code>+</code>, <code>·</code>, non-negative integer
+powers and particle sums above <code>D</code>): <code>|D − 5|</code> or <code>√((D − 5)²)</code> are refused,
+since a degree read off from derivatives would let them through.</p>
+<h2 id="domain-and-soundness"><a class="hanchor" href="#domain-and-soundness" aria-hidden="true" tabindex="-1">#</a>Domain and soundness</h2>
 <ul>
 <li><p><code>ψ</code> enters only through <code>U = log ψ</code>. For a <strong>real</strong> <code>u</code>, the functions
 <code>log |u|</code> and <code>log u</code> differ by a locally constant <code>iπ</code>, so they have the
@@ -200,8 +264,9 @@ of <code>ψ</code></strong>, where <code>Hψ/ψ</code> is defined. In one dimens
 <code>domain</code>. Non-smooth heads (<code>floor</code>, <code>sign</code>, <code>Piecewise</code>, …) are refused
 (<code>E-MB-003</code>), since their derivatives would hold only off a set that is not
 reported. Behaviour at the
-coincidence hyperplanes (boundary conditions, self-adjointness for small
-<code>λ</code>) is not checked.</p>
+coincidence hyperplanes and the boundary condition are reported as
+explicit <code>conditions</code> (above); self-adjointness questions beyond them
+(for example which extension for <code>1/2 &lt; λ &lt; 1</code>) are not decided.</p>
 </li>
 <li><p>The concrete check <code>verify_many_body_concrete(ψ, V, E, x, N, n)</code> is
 independent of the body-form algebra. It expands every sum and product at
