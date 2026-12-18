@@ -385,6 +385,70 @@ both cusps hold. The lowest energies here come from relaxing <code>α</code> bel
 (the energy gains more from the orbital than it loses from the
 electron–nucleus spike): a one-body template richer than <code>α r</code> is what can
 have both.</p>
+<h3 id="fermions-through-the-slaterjastrow-evaluator"><a class="hanchor" href="#fermions-through-the-slaterjastrow-evaluator" aria-hidden="true" tabindex="-1">#</a>Fermions through the Slater–Jastrow evaluator</h3>
+<p><code>fex.FixedFactor.from_slater_jastrow(ev)</code> turns a compiled
+<code>alkahest.experimental.SlaterJastrowEvaluator</code> (<code>det↑ · det↓</code>, its exact
+orbital derivatives compiled once) into a factor of the trial; multiplied by a
+cusp-fixed <code>fex.PadeJastrow</code> with the electrons&#39; spins, its <code>b</code> is optimised
+by SR like any other parameter. Measured with
+<code>benchmarks/fex/bench_fermion_vmc.py</code> (2 000 walkers; 40 SR iterations, then
+400 recorded configurations per walker, three moves apart):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>System</th>
+<th>Trial</th>
+<th>Exact (Hartree–Fock limit)</th>
+<th>VMC, determinant alone</th>
+<th>VMC, × Padé–Jastrow (<code>b</code>)</th>
+<th>Var <code>E_L</code></th>
+<th>SR + estimate</th>
+</tr>
+</thead><tbody><tr>
+<td>1-D trap, <code>N = 2, 3, 4, 6, 8</code> spinless fermions</td>
+<td>Slater determinant of the <code>N</code> lowest oscillator orbitals</td>
+<td><code>N²/2</code></td>
+<td><code>N²/2 ± 0</code> (all five)</td>
+<td>—</td>
+<td><code>≤ 3·10⁻²⁹</code></td>
+<td><code>0.4–0.8 s</code></td>
+</tr>
+<tr>
+<td>He</td>
+<td><code>1s²</code>, <code>ζ = 27/16</code></td>
+<td><code>−2.903724</code> (<code>−2.861680</code>)</td>
+<td><code>−2.84830 ± 0.00213</code> (exact for this trial: <code>−2.847656</code>)</td>
+<td><code>−2.87589 ± 0.00134</code> (<code>0.717</code>)</td>
+<td><code>0.35</code></td>
+<td><code>2.8 + 1.9 s</code></td>
+</tr>
+<tr>
+<td>Li</td>
+<td><code>1s² 2s</code>, Clementi–Raimondi <code>ζ = 2.6906, 0.6396</code></td>
+<td><code>−7.478060</code> (<code>−7.432727</code>)</td>
+<td><code>−7.41273 ± 0.00509</code></td>
+<td><code>−7.44890 ± 0.00184</code> (<code>1.138</code>)</td>
+<td><code>0.98</code></td>
+<td><code>4.5 + 3.3 s</code></td>
+</tr>
+<tr>
+<td>Be</td>
+<td><code>1s² 2s²</code>, Clementi–Raimondi <code>ζ = 3.6848, 0.9560</code></td>
+<td><code>−14.667356</code> (<code>−14.573023</code>)</td>
+<td><code>−14.55436 ± 0.00236</code></td>
+<td><code>−14.59960 ± 0.00175</code> (<code>1.417</code>)</td>
+<td><code>1.81</code></td>
+<td><code>6.8 + 5.0 s</code></td>
+</tr>
+</tbody></table></div>
+<p>Every atomic energy lies above the exact one, and the Jastrow factor takes
+each below the Hartree–Fock limit; the single-zeta orbitals (whose <code>1s</code>
+exponents are below <code>Z</code>, so the electron–nucleus cusp is not exact) are what
+keeps them above the exact energy, not the sampler. The evaluator costs
+0.11–0.17 µs per point (all four outputs, 32 threads). The same helium trial
+through the evaluator and through a FEX <code>R</code> leaf gives bit-identical Markov
+chains and local energies (<code>tests/test_fex_vmc.py</code>). Exact energies: Pekeris
+(1959) and Nakashima &amp; Nakatsuji (2007) for He; Chakravorty, Gwaltney,
+Davidson &amp; Parpia, Phys. Rev. A 47, 3649 (1993) for Li and Be; Hartree–Fock limits: Clementi &amp; Roetti (1974); orbital
+exponents: Clementi &amp; Raimondi, J. Chem. Phys. 38, 2686 (1963).</p>
 <h2 id="throughput"><a class="hanchor" href="#throughput" aria-hidden="true" tabindex="-1">#</a>Throughput</h2>
 <p>Measured with <code>benchmarks/fex/bench_vmc.py throughput</code> on a shared 32-core
 x86-64 machine (other jobs running; NumPy and the Rust evaluator, no GPU).
@@ -493,7 +557,7 @@ is Liang &amp; Yang&#39;s (see the <a href="/docs/guide/fex/#origin-and-credit">
 </main>
 <aside class="toc" aria-label="On this page">
   <div class="toc-inner">
-    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#trial-wavefunctions">Trial wavefunctions</a></li><li class="d2"><a href="#sampling-and-the-local-energy">Sampling and the local energy</a></li><li class="d2"><a href="#losses-gradients-and-optimisers">Losses, gradients and optimisers</a></li><li class="d2"><a href="#searching-with-vmc">Searching with VMC</a></li><li class="d2"><a href="#kato-cusp-conditions">Kato cusp conditions</a></li><li class="d2"><a href="#validation">Validation</a></li><li class="d2"><a href="#throughput">Throughput</a></li><li class="d2"><a href="#credits">Credits</a></li></ul>
+    <div class="toc-title">On this page</div><ul><li class="d2"><a href="#trial-wavefunctions">Trial wavefunctions</a></li><li class="d2"><a href="#sampling-and-the-local-energy">Sampling and the local energy</a></li><li class="d2"><a href="#losses-gradients-and-optimisers">Losses, gradients and optimisers</a></li><li class="d2"><a href="#searching-with-vmc">Searching with VMC</a></li><li class="d2"><a href="#kato-cusp-conditions">Kato cusp conditions</a></li><li class="d2"><a href="#validation">Validation</a></li><li class="d3"><a href="#fermions-through-the-slaterjastrow-evaluator">Fermions through the Slater–Jastrow evaluator</a></li><li class="d2"><a href="#throughput">Throughput</a></li><li class="d2"><a href="#credits">Credits</a></li></ul>
   </div>
 </aside>
 </div>
