@@ -507,7 +507,11 @@ proved bounds for the elementary functions. <code>exp</code> uses <code>(1 + t/n
 <code>√</code> uses Newton steps (AM–GM) and <code>π ∈ [3.141592, 3.141593]</code>. <code>sin</code> and <code>cos</code>
 use Jordan&#39;s inequality on <code>[0, π/2]</code>, the reflections <code>sin (π − t)</code> and
 <code>cos (π − t)</code>, and <code>1 − t²/2 ≤ cos t</code> around <code>0</code>, <code>π/2</code> and <code>π</code>; <code>atan</code>, <code>asin</code>,
-<code>acos</code> and <code>tanh</code> get their ranges. On intervals in <code>[0, ∞)</code>, <code>erf</code>, <code>erfc</code> and
+<code>acos</code> and <code>tanh</code> get their ranges. An argument interval far from <code>0</code> is first
+shifted by whole turns <code>2kπ</code> (with <code>π</code>&#39;s rational bounds), so <code>sin</code>/<code>cos</code>
+conditions are decided on any interval, not only inside <code>[-π, π]</code>. <code>sinh</code> and
+<code>cosh</code> are bounded through <code>exp</code> (<code>cosh</code> grows with <code>|t|</code>), and the increasing
+<code>arsinh</code> through <code>v/(1+v) ≤ arsinh v ≤ 2v</code> for <code>v ≥ 0</code>. On intervals in <code>[0, ∞)</code>, <code>erf</code>, <code>erfc</code> and
 <code>erfi</code> are bounded through their defining integrals and monotonicity
 (<code>2l·e^{-l²}/√π ≤ erf t ≤ 2u/√π</code>, with <code>√π ∈ [1.7724, 1.7725]</code>), and the
 rational-power atom <code>t^(1/q)</code> lies between <code>min t 1</code> and <code>max t 1</code>. The other
@@ -515,7 +519,44 @@ special functions (<code>Si</code>, <code>Ci</code>, <code>Ei</code>, <code>li</
 so a condition that contains one is refused. All of it is <code>ℚ</code> arithmetic, which
 <code>decide +kernel</code> evaluates. When <code>X</code> is empty (no condition depends on <code>x</code>),
 nothing about the interval is needed, so symbolic endpoints work too:
-<code>∫₀ʸ cos x dx = sin y − sin 0</code>.</p>
+<code>∫₀ʸ cos x dx = sin y − sin 0</code>. A condition the enclosures cannot decide on a
+piece may still follow from the parameter hypotheses <code>P</code> and the piece&#39;s own
+facts about <code>x</code> (<code>x ≥ 0</code> on <code>[0, 1]</code>) by the sign checker (<code>condOnH</code>): that is
+how <code>x + a ≠ 0</code> is proved on <code>[0, 1]</code> for a parameter <code>a</code> declared positive,
+which then becomes the hypothesis <code>0 &lt; a</code> of the theorem.</p>
+<h4 id="integrable-endpoint-singularities"><a class="hanchor" href="#integrable-endpoint-singularities" aria-hidden="true" tabindex="-1">#</a>Integrable endpoint singularities</h4>
+<p><code>checkDefIntOpen P X F f A B w pts pos</code> proves the same statement
+(<code>defint_open_sound</code>) when the integrand is singular at an endpoint, as in
+<code>∫₀¹ log x = −1</code>, <code>∫₀⁴ √x = 16/3</code> or <code>∫₀¹ x^(−1/2) = 2</code>. It uses Mathlib&#39;s FTC
+for an integrand of one sign (<code>intervalIntegral.integrableOn_deriv_of_nonneg</code>,
+<code>integral_eq_sub_of_hasDerivAt_of_le</code>) and checks:</p>
+<ol>
+<li><code>A ≤ B</code>, from their enclosures;</li>
+<li><code>F</code> is continuous at both endpoints: the continuity conditions <code>ccond F</code> (like
+<code>dconds</code>, but <code>√</code>, roots, <code>arcsin</code>, <code>arccos</code> and <code>a·log a</code> are continuous
+everywhere — <code>Real.continuous_mul_log</code>) hold at the endpoint;</li>
+<li><code>F&#39; = f</code> on the <strong>open</strong> interval: the conditions <code>X</code> are decided per piece by
+the enclosures or, near the singular endpoint, by the sign checker from
+<code>A &lt; x &lt; B</code> (so <code>x ≠ 0</code> holds on <code>(0, 1]</code> though not on <code>[0, 1]</code>);</li>
+<li><code>f ≥ 0</code> (<code>pos</code>) or <code>f ≤ 0</code> on the open interval, which makes <code>f</code>
+integrable. The sign checker gained negativity (<code>nsignOf</code>: <code>log t &lt; 0</code> for
+<code>0 &lt; t &lt; 1</code>, products and quotients of signed factors) for this.</li>
+</ol>
+<p>An integrand that is not integrable at the endpoint (<code>∫₀¹ 1/x</code>) is refused:
+its antiderivative <code>log x</code> is not continuous at <code>0</code>.</p>
+<h4 id="improper-integrals"><a class="hanchor" href="#improper-integrals" aria-hidden="true" tabindex="-1">#</a>Improper integrals</h4>
+<p><code>checkDefIntTop P X F f A L w wl pos</code> proves
+<code>∫ x in Set.Ioi A, f = L − F A</code> (<code>defint_top_sound</code>, from Mathlib&#39;s
+<code>integral_Ioi_of_hasDerivAt_of_nonneg</code> / <code>_of_nonpos</code>). <code>F</code> must be continuous
+at <code>A</code>, <code>F&#39; = f</code> and <code>f</code> of one sign on <code>(A, ∞)</code> (decided by the sign checker
+from <code>A &lt; x</code>), and <code>F</code> must tend to <code>L</code> at <code>+∞</code>. The limit is computed by the
+kernel&#39;s limit rules <code>limTop</code> (soundness <code>limTop_sound</code>): sums, differences,
+products and quotients of finite and infinite limits (a finite factor needs a
+known sign), <code>x⁻¹ → 0</code>, powers, <code>exp</code> (<code>→ ∞</code>, <code>→ 0</code>), <code>log</code>, <code>√</code> and roots
+(<code>→ ∞</code>), <code>arctan</code> (<code>→ ±π/2</code>), and continuous functions of a finite limit. The
+value the rules produce is matched to <code>L</code> by <code>checkEq</code> with the witness <code>wl</code>.
+So <code>∫₀^∞ e^(−x) = 1</code>, <code>∫₁^∞ x^(−2) = 1</code> and <code>∫₀^∞ 1/(1+x²) = π/2</code> are
+certified; <code>∫₁^∞ 1/x</code> is not (<code>log x</code> has no finite limit).</p>
 <div class="code" data-lang="lean"><span class="code-lang">Lean</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25ZM1.75 5H3v1.5H1.75a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25V13H10v1.25A1.75 1.75 0 0 1 8.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5C0 5.784.784 5 1.75 5Z"/></svg><span>Copy</span></button><pre class="shiki shiki-themes github-light" style="--shiki-light:#24292e;--shiki-light-bg:#fff" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49">theorem</span><span style="--shiki-light:#6F42C1"> alkahest_definite_integral</span><span style="--shiki-light:#24292E"> :</span></span>
 <span class="line"><span style="--shiki-light:#24292E">    ∫ x </span><span style="--shiki-light:#D73A49">in</span><span style="--shiki-light:#24292E"> ((</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> : ℝ))..((</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E"> : ℝ)), ((x : ℝ))⁻¹ = Real.log |(</span><span style="--shiki-light:#005CC5">2</span><span style="--shiki-light:#24292E"> : ℝ)| - Real.log |(</span><span style="--shiki-light:#005CC5">1</span><span style="--shiki-light:#24292E"> : ℝ)| :=</span></span>
 <span class="line"><span style="--shiki-light:#24292E">  defint_sound (P := [])</span></span>
@@ -530,20 +571,20 @@ but only when the certificate is requested. The statement is
 the tactic emitter proves.</p>
 <p>What the kernel refuses, with the reason in <code>certificate_status[&quot;kernel_detail&quot;]</code>:</p>
 <ul>
-<li>an infinite endpoint: <code>withheld_improper_integral</code>;</li>
-<li>a side condition that fails at a point of <code>[a, b]</code>, such as a pole or a <code>log</code>
-or <code>√</code> argument that reaches <code>0</code>: <code>withheld_interval_singularity</code>. That
-includes integrable endpoint singularities such as <code>∫₀¹ √x</code>, because <code>F</code> must
-be differentiable on the closed interval;</li>
-<li>a condition that holds but that the enclosures cannot prove within the budget
-(<code>sinh</code>/<code>cosh</code>/<code>arsinh</code> or a special function other than <code>erf</code>/<code>erfc</code>/<code>erfi</code>
-inside a condition, <code>erf</code> of an argument that can be negative, <code>cos x ≠ 0</code>
-outside <code>[-π, π]</code>): <code>withheld_interval_undecided</code>;</li>
-<li>a condition that mixes <code>x</code> with a parameter, or a symbolic endpoint while some
-condition depends on <code>x</code>: <code>withheld_interval_parametric</code>.</li>
+<li>a lower endpoint at <code>−∞</code>, or an improper integral whose antiderivative has
+no limit the rules find: <code>withheld_improper_integral</code>;</li>
+<li>a side condition that fails at a point of <code>[a, b]</code> that no checker can
+avoid, such as an interior pole, or an endpoint singularity where <code>F</code> is
+not continuous or <code>f</code> changes sign: <code>withheld_interval_singularity</code>;</li>
+<li>a condition that holds but that neither the enclosures nor the sign checker
+can prove within the budget (a special function other than
+<code>erf</code>/<code>erfc</code>/<code>erfi</code> inside a condition, <code>erf</code> of an argument that can be
+negative): <code>withheld_interval_undecided</code>;</li>
+<li>a symbolic endpoint while some condition depends on <code>x</code>:
+<code>withheld_interval_parametric</code>.</li>
 </ul>
-<p>The tactic emitter is tried next in each case. Improper integrals and
-integrands with interior singularities are not certified at all.</p>
+<p>The tactic emitter is tried next in each case. Integrands with interior
+singularities are not certified at all.</p>
 <h3 id="coverage-and-cost"><a class="hanchor" href="#coverage-and-cost" aria-hidden="true" tabindex="-1">#</a>Coverage and cost</h3>
 <p>Each corpus was run in the default <code>&quot;auto&quot;</code> mode and in <code>&quot;tactic&quot;</code> mode, which
 is what every release before this one did for definite integrals. &quot;Test
@@ -661,8 +702,9 @@ at every point of <code>ℝ^d</code>; boundary conditions are not part of it.</p
 <h2 id="next-steps"><a class="hanchor" href="#next-steps" aria-hidden="true" tabindex="-1">#</a>Next steps</h2>
 <ul>
 <li>Derivatives and sums through the kernel; today they use the tactic emitters.
-Improper definite integrals (a limit at the endpoint) and integrable endpoint
-singularities for the definite-integral checker.</li>
+For definite integrals: a lower endpoint at <code>−∞</code>, integrands that change sign
+near a singular endpoint, and limits that need <code>x·e^(−x) → 0</code>-style
+dominance (the limit rules have no such rule yet).</li>
 <li>PDE certificates for <code>verify_pde_solution</code> through <code>checkPde</code>, and for
 symbolic <code>d</code> (FEX&#39;s <code>Sum</code> forms), which needs a kernel notion of an
 <code>n</code>-fold sum.</li>
